@@ -1,0 +1,50 @@
+/*
+  Design tokens: every colour, font and spacing value lives here.
+  Want a different mood? Change these few lines and the whole site follows.
+
+  Direction: "airmail vellum". Cool, slightly green-grey paper instead of
+  warm cream, deep spruce ink, and the flowers themselves carry the colour.
+*/
+
+:root {
+  /* paper */
+  --vellum: #edf0eb; /* page background */
+  --paper: #f7f8f4; /* cards, stamps, letters */
+  --mist: #dce3de; /* quiet surfaces, wrapping paper */
+
+  /* ink */
+  --spruce: #1e3a33; /* main text, primary buttons, footer */
+  --spruce-soft: #4a6159; /* secondary text */
+  --line: rgba(30, 58, 51, 0.16); /* hairlines and borders */
+
+  /* accents (borrowed from the flowers) */
+  --hydrangea: #8e9cc7;
+  --rose: #c98a92;
+  --butter: #e8d79a;
+  --sage: #9db3a0;
+
+  /* type */
+  --font-display: 'Bodoni Moda Variable', 'Didot', 'Bodoni 72', Georgia, serif;
+  --font-ui: 'Jost Variable', 'Futura', 'Century Gothic', system-ui, sans-serif;
+  --font-hand: 'La Belle Aurore', 'Segoe Script', cursive;
+
+  /* type scale (roughly a 1.25 ratio) */
+  --step--1: 0.84rem;
+  --step-0: 1rem;
+  --step-1: 1.25rem;
+  --step-2: 1.6rem;
+  --step-3: clamp(1.9rem, 1.4rem + 1.8vw, 2.6rem);
+  --step-4: clamp(2.6rem, 1.6rem + 4.2vw, 5.2rem);
+
+  /* space */
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --section: clamp(4.5rem, 10vw, 8rem);
+  --max: 1200px;
+
+  /* shape */
+  --radius-s: 6px;
+  --radius-l: 22px;
+  --shadow-paper: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 18px 40px -24px rgba(30, 58, 51, 0.35);
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}

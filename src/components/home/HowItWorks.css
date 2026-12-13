@@ -1,0 +1,78 @@
+.route {
+  padding-top: var(--section);
+}
+
+.route__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2rem;
+  position: relative;
+}
+
+/* the dashed postal route that links the stops */
+.route__list::before {
+  content: '';
+  position: absolute;
+  top: 26px;
+  left: 26px;
+  right: 12%;
+  border-top: 1.5px dashed rgba(30, 58, 51, 0.3);
+}
+
+.route__stop {
+  position: relative;
+}
+
+.route__num {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--vellum);
+  border: 1px solid var(--spruce);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.4rem;
+  position: relative;
+}
+
+.route__stop h3 {
+  margin-top: 1.2rem;
+  font-size: var(--step-2);
+}
+
+.route__stop p {
+  margin-top: 0.5rem;
+  color: var(--spruce-soft);
+  max-width: 28ch;
+}
+
+@media (max-width: 860px) {
+  .route__list {
+    grid-template-columns: 1fr;
+    gap: 2.2rem;
+  }
+  .route__list::before {
+    top: 26px;
+    bottom: 26px;
+    left: 26px;
+    right: auto;
+    border-top: 0;
+    border-left: 1.5px dashed rgba(30, 58, 51, 0.3);
+  }
+  .route__stop {
+    padding-left: 76px;
+  }
+  .route__num {
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+  .route__stop h3 {
+    margin-top: 0.5rem;
+  }
+}

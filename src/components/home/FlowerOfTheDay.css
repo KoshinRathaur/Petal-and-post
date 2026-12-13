@@ -1,0 +1,27 @@
+.fotd {
+  border-block: 1px solid var(--line);
+  background: color-mix(in srgb, var(--paper) 60%, transparent);
+}
+
+.fotd__inner {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding-block: 1.4rem;
+}
+
+.fotd__art {
+  width: 64px;
+  height: 70px;
+  flex: none;
+}
+
+.fotd__title {
+  font-size: var(--step-1);
+  font-style: italic;
+}
+
+.fotd__meaning {
+  color: var(--spruce-soft);
+  margin-top: 0.15rem;
+}

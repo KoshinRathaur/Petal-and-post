@@ -1,0 +1,92 @@
+.garden {
+  padding-top: clamp(3rem, 6vw, 5rem);
+}
+
+.garden__head h1 {
+  font-size: var(--step-4);
+  font-style: italic;
+  font-variation-settings: 'opsz' 96;
+}
+.garden__head p {
+  margin-top: 1rem;
+  max-width: 52ch;
+  color: var(--spruce-soft);
+}
+
+.garden__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-block: 2.5rem 2rem;
+}
+
+.chip {
+  min-height: 40px;
+  padding: 0.4rem 1.1rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  cursor: pointer;
+  font-size: 0.95rem;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    border-color 0.2s;
+}
+.chip:hover {
+  border-color: var(--spruce);
+}
+.chip.is-on {
+  background: var(--spruce);
+  border-color: var(--spruce);
+  color: var(--paper);
+}
+
+.garden__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 1.4rem;
+}
+
+.plot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 1.6rem 1.4rem 1.5rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  box-shadow: var(--shadow-paper);
+}
+
+.plot__art {
+  width: 110px;
+  height: auto;
+}
+
+.plot__name {
+  margin-top: 1rem;
+  font-size: var(--step-2);
+}
+
+.plot__latin {
+  font-style: italic;
+  font-size: var(--step--1);
+  color: var(--spruce-soft);
+}
+
+.plot__meaning {
+  margin-top: 0.8rem;
+}
+
+.plot__note {
+  margin-top: 0.2rem;
+  font-family: var(--font-hand);
+  color: var(--rose);
+  font-size: 1.15rem;
+}
+
+.plot__swatches {
+  margin-top: 1rem;
+}
