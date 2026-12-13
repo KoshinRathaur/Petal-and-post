@@ -6,7 +6,8 @@
 // never disagree.
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import Steps from './Steps.jsx';
 import useHistory from './useHistory.js';
 import StudioCanvas from './StudioCanvas.jsx';
 import Palette from './Palette.jsx';
@@ -15,7 +16,7 @@ import TemplateStrip from './TemplateStrip.jsx';
 import PreviewDialog from './PreviewDialog.jsx';
 import SavedDialog from './SavedDialog.jsx';
 import { EyeIcon, FolderIcon, RedoIcon, ResetIcon, SaveIcon, UndoIcon } from './Icons.jsx';
-import { EMPTY_ARRANGEMENT, deleteSaved, listSaved, loadDraft, saveBouquet, saveDraft } from './storage.js';
+import { EMPTY_ARRANGEMENT, deleteSaved, listSaved, loadDraft, saveBouquet, saveDraft, saveLetterDraft } from './storage.js';
 import { arrangementFromStems, newId } from '../flowers/Bouquet.jsx';
 import { GATHER } from '../flowers/BouquetScene.jsx';
 import { getItemDef } from '../../data/catalog';
@@ -28,6 +29,7 @@ const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
 export default function Studio() {
   const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
   const startTemplate = getTemplate(params.get('template'));
 
   const history = useHistory(() =>
@@ -165,6 +167,15 @@ export default function Studio() {
     notify('Bouquet saved on this device.', { label: 'See saved', fn: () => setSavedOpen(true) });
   };
 
+  const goWrite = () => {
+    if (!arr.items.length) {
+      notify('Add at least one flower first. The letter travels with a bouquet.');
+      return;
+    }
+    saveDraft(arr); // make sure the letter page sees the latest version
+    navigate('/create/letter');
+  };
+
   const switchMode = (next) => {
     setMode(next);
     if (next === 'free' && params.has('template')) setParams({}, { replace: true });
@@ -235,6 +246,7 @@ export default function Studio() {
 
   return (
     <div className="studio container" data-panel={panel}>
+      <Steps />
       <header className="studio__head">
         <h1>The studio</h1>
         <div className="segmented" role="radiogroup" aria-label="How to start">
@@ -266,8 +278,12 @@ export default function Studio() {
           <button className="tool" onClick={() => setPreviewOpen(true)} disabled={!arr.items.length} aria-label="Preview">
             <EyeIcon /> <span>Preview</span>
           </button>
-          <button className="btn btn--primary tool--save" onClick={save}>
-            <SaveIcon /> Save
+          <button className="tool" onClick={save} aria-label="Save bouquet">
+            <SaveIcon /> <span>Save</span>
+          </button>
+          <button className="btn btn--primary tool--save" onClick={goWrite}>
+            <span className="tool__long">Next: write the letter</span>
+            <span className="tool__short">Next</span>
           </button>
         </div>
       </div>
@@ -347,6 +363,7 @@ export default function Studio() {
         saved={saved}
         onOpen={(entry) => {
           history.set(entry.arrangement);
+          if (entry.letter) saveLetterDraft(entry.letter);
           setSelectedId(null);
           setSavedOpen(false);
           notify('Saved bouquet opened.');

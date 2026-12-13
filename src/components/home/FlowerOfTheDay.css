@@ -1,6 +1,8 @@
 .fotd {
   border-block: 1px solid var(--line);
-  background: color-mix(in srgb, var(--paper) 60%, transparent);
+  background:
+    radial-gradient(30% 220% at 8% 50%, color-mix(in srgb, var(--tint) var(--tint-glow), transparent), transparent 70%),
+    color-mix(in srgb, var(--tint) calc(var(--tint-fill) * 0.7), var(--surface));
 }
 
 .fotd__inner {
@@ -22,6 +24,6 @@
 }
 
 .fotd__meaning {
-  color: var(--spruce-soft);
+  color: var(--ink-soft);
   margin-top: 0.15rem;
 }

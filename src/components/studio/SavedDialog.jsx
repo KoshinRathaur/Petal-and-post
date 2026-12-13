@@ -16,6 +16,7 @@ export default function SavedDialog({ open, onClose, saved, onOpen, onDelete }) 
           {saved.map((entry) => (
             <li key={entry.id} className="saved__item">
               <BouquetScene arrangement={entry.arrangement} className="saved__art" title="" />
+              {entry.letter?.title && <span className="saved__title">{entry.letter.title}</span>}
               <span className="saved__date">
                 {new Date(entry.savedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
               </span>

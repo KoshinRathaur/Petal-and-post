@@ -4,9 +4,19 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Petal & Post: arrange a bouquet, write a letter, and send it to someone." />
-    <meta name="theme-color" content="#1e3a33" />
+    <meta name="theme-color" content="#f6f7f2" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Petal & Post</title>
+    <script>
+      // Apply the saved theme (or the device's preference) before anything draws.
+      (function () {
+        try {
+          var saved = localStorage.getItem('petal-post:theme');
+          var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

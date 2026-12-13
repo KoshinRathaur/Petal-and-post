@@ -80,6 +80,7 @@ export default function FlowerCarousel() {
       >
         {FLOWERS.map((flower) => {
           const v = variantByFlower[flower.id] ?? flower.variants[0].id;
+          const vObj = flower.variants.find((x) => x.id === v);
           const isSelected = flower.id === selectedId;
           return (
             <button
@@ -88,6 +89,7 @@ export default function FlowerCarousel() {
               aria-pressed={isSelected}
               onClick={() => setSelectedId(flower.id)}
               draggable={false}
+              style={{ '--tint': vObj.petal }}
             >
               <FlowerArt type={flower.id} variant={v} className="specimen__art" />
               <span className="specimen__name">{flower.name}</span>
@@ -98,7 +100,7 @@ export default function FlowerCarousel() {
       </div>
 
       <div className="container">
-        <div className="register__panel" aria-live="polite">
+        <div className="register__panel" aria-live="polite" style={{ '--tint': variant.petal }}>
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={`${selected.id}-${variant.id}`}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import WaxSeal from '../ui/WaxSeal.jsx';
+import ThemeToggle from '../ui/ThemeToggle.jsx';
 import './Navbar.css';
 
 const LINKS = [
@@ -26,6 +27,8 @@ export default function Navbar({ unreadCount = 0 }) {
           <span>petal &amp; post</span>
         </Link>
 
+        <div className="nav__end">
+        <ThemeToggle />
         <button
           className="nav__toggle"
           aria-expanded={open}
@@ -36,6 +39,7 @@ export default function Navbar({ unreadCount = 0 }) {
           <span className="nav__toggle-bar" />
           <span className="nav__toggle-bar" />
         </button>
+        </div>
 
         <nav id="nav-links" className={`nav__links ${open ? 'is-open' : ''}`} aria-label="Main">
           {LINKS.map((link) => (

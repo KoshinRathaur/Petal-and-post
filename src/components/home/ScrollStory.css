@@ -7,8 +7,8 @@
   background:
     radial-gradient(60% 50% at 75% 45%, rgba(242, 184, 196, 0.18), transparent 70%),
     radial-gradient(50% 40% at 20% 80%, rgba(126, 156, 235, 0.16), transparent 70%),
-    var(--spruce);
-  color: var(--paper);
+    var(--deep);
+  color: var(--on-deep);
 }
 
 .story__sticky {
@@ -68,7 +68,7 @@
 .story__step.is-active .story__num {
   background: var(--butter);
   border-color: var(--butter);
-  color: var(--spruce);
+  color: #1e3a33;
 }
 
 .story__step h3 {
@@ -76,14 +76,14 @@
 }
 .story__step p {
   margin-top: 0.2rem;
-  color: var(--mist);
+  color: var(--on-deep-soft);
   max-width: 34ch;
 }
 
 .story__rail {
   margin-top: 2rem;
   height: 2px;
-  background: rgba(220, 227, 222, 0.2);
+  background: color-mix(in srgb, var(--on-deep) 20%, transparent);
   max-width: 22rem;
 }
 .story__rail span {
@@ -191,7 +191,7 @@
 .story__garden-label {
   font-family: var(--font-hand);
   font-size: 1.15rem;
-  color: var(--spruce);
+  color: #1e3a33;
   background: rgba(247, 248, 244, 0.85);
   padding: 0.2rem 0.9rem;
   border-radius: 999px;

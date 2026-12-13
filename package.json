@@ -10,7 +10,10 @@
   "type": "module",
   "dependencies": {
     "@fontsource-variable/bodoni-moda": "^5.3.1",
+    "@fontsource-variable/caveat": "^5.3.1",
+    "@fontsource-variable/dancing-script": "^5.3.1",
     "@fontsource-variable/jost": "^5.3.1",
+    "@fontsource/homemade-apple": "^5.3.1",
     "@fontsource/la-belle-aurore": "^5.3.1",
     "framer-motion": "^15.0.2",
     "react": "^19.3.1",

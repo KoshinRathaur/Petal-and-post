@@ -1,27 +1,58 @@
 /*
-  Design tokens: every colour, font and spacing value lives here.
-  Want a different mood? Change these few lines and the whole site follows.
+  Design tokens: every colour, font and size lives here.
 
-  Direction: "airmail vellum". Cool, slightly green-grey paper instead of
-  warm cream, deep spruce ink, and the flowers themselves carry the colour.
+  There are two themes. Light is the default; dark is switched on by
+  <html data-theme="dark"> (the toggle in the navbar sets it, and remembers
+  your choice). Components only ever use these names, so changing a value
+  here changes it everywhere.
+
+  bg          the page
+  surface     cards, panels, inputs
+  surface-2   quieter surfaces (selected tabs, tracks)
+  ink         main text and lines you can read
+  ink-soft    secondary text
+  accent      the colour for main actions ("Create a bouquet", "Save")
+  deep        always-dark bands (footer, scroll story), in both themes
+  stage       the backdrop behind bouquets (hero stamp, studio canvas, previews)
 */
 
 :root {
-  /* paper */
-  --vellum: #edf0eb; /* page background */
-  --paper: #f7f8f4; /* cards, stamps, letters */
-  --mist: #dce3de; /* quiet surfaces, wrapping paper */
+  color-scheme: light;
 
-  /* ink */
-  --spruce: #1e3a33; /* main text, primary buttons, footer */
-  --spruce-soft: #4a6159; /* secondary text */
-  --line: rgba(30, 58, 51, 0.16); /* hairlines and borders */
+  --bg: #f6f7f2;
+  --surface: #fffefa;
+  --surface-2: #e6ede7;
+  --ink: #1e3a33;
+  --ink-soft: #4a6159;
+  --line: rgba(30, 58, 51, 0.13);
+  --line-strong: rgba(30, 58, 51, 0.28);
 
-  /* accents (borrowed from the flowers) */
-  --hydrangea: #8e9cc7;
-  --rose: #c98a92;
-  --butter: #e8d79a;
-  --sage: #9db3a0;
+  --accent: #c9345c;
+  --accent-hover: #b02a4f;
+  --on-accent: #ffffff;
+
+  --deep: #1e3a33;
+  --on-deep: #f7f8f4;
+  --on-deep-soft: #c9d6ce;
+
+  /* accents borrowed from the flowers */
+  --rose: #e0607a;
+  --hydrangea: #5c7fe0;
+  --butter: #f5c842;
+  --sage: #6faa7c;
+  --lilac: #a88be0;
+
+  --danger: #b3261e;
+  --warning: #9a6300;
+
+  --stage:
+    radial-gradient(90% 60% at 82% 6%, #ffe2a3 0%, transparent 60%),
+    radial-gradient(100% 70% at 8% 100%, #ffc2d1 0%, transparent 65%),
+    linear-gradient(170deg, #cfdcff 0%, #e8e9fb 55%, #ffe1ea 100%);
+
+  /* how strongly a flower's colour tints its card: a flat fill plus a glow */
+  --tint-fill: 30%;
+  --tint-glow: 60%;
 
   /* type */
   --font-display: 'Bodoni Moda Variable', 'Didot', 'Bodoni 72', Georgia, serif;
@@ -44,7 +75,47 @@
   /* shape */
   --radius-s: 6px;
   --radius-l: 22px;
-  --shadow-paper: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 18px 40px -24px rgba(30, 58, 51, 0.35);
+  --shadow-paper: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 18px 40px -24px rgba(30, 58, 51, 0.35);
 
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------- dark: a garden at night ---------- */
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #0e1915;
+  --surface: #16241f;
+  --surface-2: #213530;
+  --ink: #eef2ea;
+  --ink-soft: #a9bcb2;
+  --line: rgba(238, 242, 234, 0.12);
+  --line-strong: rgba(238, 242, 234, 0.26);
+
+  --accent: #ff7a9c;
+  --accent-hover: #ff97b1;
+  --on-accent: #2a0814;
+
+  --deep: #070f0c;
+  --on-deep: #eef2ea;
+  --on-deep-soft: #a9bcb2;
+
+  --rose: #ff8aa4;
+  --hydrangea: #94adff;
+  --butter: #ffd85e;
+  --sage: #8fcf9e;
+  --lilac: #c2a9ff;
+
+  --danger: #ff8a80;
+  --warning: #ffc14d;
+
+  --stage:
+    radial-gradient(60% 45% at 80% 8%, rgba(255, 196, 92, 0.35) 0%, transparent 70%),
+    radial-gradient(80% 60% at 10% 100%, rgba(255, 95, 140, 0.28) 0%, transparent 70%),
+    linear-gradient(170deg, #1b2a55 0%, #231f47 55%, #3a1f3c 100%);
+
+  --tint-fill: 8%;
+  --tint-glow: 42%;
+  --shadow-paper: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 22px 44px -26px rgba(0, 0, 0, 0.8);
 }

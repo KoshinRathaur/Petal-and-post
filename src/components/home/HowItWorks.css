@@ -19,7 +19,7 @@
   top: 26px;
   left: 26px;
   right: 12%;
-  border-top: 1.5px dashed rgba(30, 58, 51, 0.3);
+  border-top: 1.5px dashed var(--line-strong);
 }
 
 .route__stop {
@@ -32,8 +32,8 @@
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  background: var(--vellum);
-  border: 1px solid var(--spruce);
+  background: var(--bg);
+  border: 1px solid var(--ink);
   font-family: var(--font-display);
   font-style: italic;
   font-size: 1.4rem;
@@ -47,7 +47,7 @@
 
 .route__stop p {
   margin-top: 0.5rem;
-  color: var(--spruce-soft);
+  color: var(--ink-soft);
   max-width: 28ch;
 }
 
@@ -62,7 +62,7 @@
     left: 26px;
     right: auto;
     border-top: 0;
-    border-left: 1.5px dashed rgba(30, 58, 51, 0.3);
+    border-left: 1.5px dashed var(--line-strong);
   }
   .route__stop {
     padding-left: 76px;

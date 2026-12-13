@@ -19,7 +19,7 @@ function GardenCard({ flower }) {
   const [variantId, setVariantId] = useState(flower.variants[0].id);
   const variant = flower.variants.find((v) => v.id === variantId);
   return (
-    <article className="plot">
+    <article className="plot" style={{ '--tint': variant.petal }}>
       <FlowerArt type={flower.id} variant={variantId} className="plot__art" title={`${variant.name} ${flower.name.toLowerCase()}`} />
       <h2 className="plot__name">{flower.name}</h2>
       <p className="plot__latin">{flower.latin}</p>

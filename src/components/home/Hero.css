@@ -33,7 +33,7 @@
 .hero__lede {
   margin-top: 1.6rem;
   max-width: 34ch;
-  color: var(--spruce-soft);
+  color: var(--ink-soft);
   font-size: 1.1rem;
 }
 
@@ -59,8 +59,8 @@
   --r: 7px;
   --s: 6px;
   padding: calc(var(--r) + var(--s));
-  background: var(--paper);
-  filter: drop-shadow(0 22px 30px rgba(30, 58, 51, 0.18));
+  background: #fbf9f2; /* the stamp is a paper object, light in both themes */
+  filter: drop-shadow(0 22px 30px rgba(0, 0, 0, 0.22));
   -webkit-mask:
     radial-gradient(circle var(--r), #0000 97%, #000) calc(var(--r) * -1) calc(var(--r) * -1) /
       calc(var(--r) * 2 + var(--s)) calc(var(--r) * 2 + var(--s)) round,
@@ -73,10 +73,7 @@
 
 .stamp__inner {
   position: relative;
-  background:
-    radial-gradient(90% 60% at 80% 8%, #ffe9b8 0%, transparent 60%),
-    radial-gradient(100% 70% at 10% 100%, #f9cfd8 0%, transparent 65%),
-    linear-gradient(170deg, #d8e3fb 0%, #e9ecf7 55%, #f6e4ea 100%);
+  background: var(--stage);
   outline: 1px solid var(--line);
   outline-offset: -10px;
   padding: 1.4rem 1rem 0.6rem;
@@ -94,7 +91,8 @@
   font-family: var(--font-display);
   font-style: italic;
   font-size: 1.15rem;
-  color: var(--spruce);
+  color: var(--ink);
+  text-shadow: 0 1px 8px var(--bg);
 }
 
 .hero__postmark {
@@ -102,9 +100,9 @@
   left: -14%;
   top: 6%;
   width: 62%;
-  color: rgba(30, 58, 51, 0.42);
+  color: color-mix(in srgb, var(--ink) 45%, transparent);
   transform: rotate(-12deg);
-  mix-blend-mode: multiply;
+  
   pointer-events: none;
 }
 

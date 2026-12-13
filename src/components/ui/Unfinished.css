@@ -20,7 +20,7 @@
 .unfinished p {
   margin-top: 0.8rem;
   max-width: 44ch;
-  color: var(--spruce-soft);
+  color: var(--ink-soft);
 }
 
 .unfinished__phase {

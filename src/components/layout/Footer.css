@@ -1,6 +1,6 @@
 .footer {
-  background: var(--spruce);
-  color: var(--mist);
+  background: var(--deep);
+  color: var(--on-deep-soft);
   padding-block: var(--section) 2.5rem;
   margin-top: var(--section);
 }
@@ -11,7 +11,7 @@
   font-size: var(--step-3);
   line-height: 1.2;
   max-width: 22ch;
-  color: var(--paper);
+  color: var(--on-deep);
 }
 
 .footer__bottom {
@@ -30,7 +30,7 @@
   font-family: var(--font-display);
   font-style: italic;
   font-size: 1.2rem;
-  color: var(--paper);
+  color: var(--on-deep);
 }
 
 .footer__links {
@@ -39,10 +39,10 @@
 }
 .footer__links a {
   text-decoration: none;
-  color: var(--mist);
+  color: var(--on-deep-soft);
 }
 .footer__links a:hover {
-  color: var(--paper);
+  color: var(--on-deep);
   text-decoration: underline;
   text-underline-offset: 4px;
 }

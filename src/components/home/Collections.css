@@ -11,7 +11,9 @@
 .collection__art {
   aspect-ratio: 4 / 5;
   border-radius: 999px 999px var(--radius-l) var(--radius-l);
-  background: color-mix(in srgb, var(--tint) 55%, var(--paper));
+  background:
+    radial-gradient(70% 55% at 50% 55%, color-mix(in srgb, var(--tint) var(--tint-glow), transparent), transparent 80%),
+    color-mix(in srgb, var(--tint) calc(var(--tint-fill) + 20%), var(--surface));
   display: grid;
   place-items: end center;
   padding: 1.2rem 0.6rem 0;
@@ -34,7 +36,7 @@
 
 .collection__blurb {
   margin-top: 0.35rem;
-  color: var(--spruce-soft);
+  color: var(--ink-soft);
   font-size: 0.96rem;
 }
 

@@ -6,6 +6,9 @@ import '@fontsource-variable/bodoni-moda/opsz.css';
 import '@fontsource-variable/bodoni-moda/opsz-italic.css';
 import '@fontsource-variable/jost';
 import '@fontsource/la-belle-aurore';
+import '@fontsource-variable/caveat';
+import '@fontsource/homemade-apple';
+import '@fontsource-variable/dancing-script';
 import App from './App.jsx';
 import './styles/global.css';
 

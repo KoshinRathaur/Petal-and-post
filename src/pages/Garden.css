@@ -10,7 +10,7 @@
 .garden__head p {
   margin-top: 1rem;
   max-width: 52ch;
-  color: var(--spruce-soft);
+  color: var(--ink-soft);
 }
 
 .garden__filters {
@@ -32,7 +32,10 @@
   align-items: center;
   text-align: center;
   padding: 1.6rem 1.4rem 1.5rem;
-  background: var(--paper);
+  background:
+    radial-gradient(80% 50% at 50% 22%, color-mix(in srgb, var(--tint) var(--tint-glow), transparent), transparent 75%),
+    color-mix(in srgb, var(--tint) calc(var(--tint-fill) * 0.5), var(--surface));
+  transition: background-color 0.4s;
   border: 1px solid var(--line);
   border-radius: 3px;
   box-shadow: var(--shadow-paper);
@@ -51,7 +54,7 @@
 .plot__latin {
   font-style: italic;
   font-size: var(--step--1);
-  color: var(--spruce-soft);
+  color: var(--ink-soft);
 }
 
 .plot__meaning {
