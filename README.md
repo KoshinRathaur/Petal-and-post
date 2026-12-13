@@ -123,7 +123,7 @@ Studio controls: tap a flower to drop it into the bouquet, or drag it from the l
 
 ### How the letter works
 
-The composer edits one `letter` object, and the preview draws that same object:
+The composer is split into three short steps: **Who it's for** (occasion, their username, a name for the bouquet), **Your message** (the letter and how you sign it), and **Decorate** (optional paper, handwriting, stamp, seal and pressed flowers). Pressing Next checks that step before moving on. All three steps edit one `letter` object, and the preview draws that same object:
 
 ```js
 {

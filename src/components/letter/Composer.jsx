@@ -1,7 +1,12 @@
-// Phase 3: write the letter that travels with the bouquet.
+// Write the letter that travels with the bouquet.
 //
-// The form on the left edits one `letter` object; the preview on the right
-// draws that same object, so what you see is exactly what will be sent.
+// It's split into three short steps so nobody faces one long form:
+//   1. Who it's for   (occasion, their username, a name for the bouquet)
+//   2. Your message   (the letter and how you sign it)
+//   3. Decorate       (optional: paper, handwriting, stamp, seal, pressed flowers)
+//
+// The form edits one `letter` object; the preview draws that same object,
+// so what you see is exactly what will be sent.
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -28,7 +33,11 @@ import {
 } from '../../data/letters';
 import './Composer.css';
 
-const FIELD_ORDER = ['title', 'recipient', 'message', 'signature'];
+const PARTS = [
+  { id: 'who', label: 'Who it’s for', title: 'Who is it for?', fields: ['recipient', 'title'] },
+  { id: 'write', label: 'Your message', title: 'Write your message', fields: ['message', 'signature'] },
+  { id: 'decorate', label: 'Decorate', title: 'Decorate it (optional)', fields: [] },
+];
 
 function Counter({ value, max }) {
   const left = max - value.length;
@@ -50,28 +59,44 @@ function Choice({ checked, onSelect, children, className = '', label }) {
 export default function Composer() {
   const arrangement = useMemo(() => loadDraft(), []);
   const { user, configured } = useAuth();
-  const [saving, setSaving] = useState(false);
   const [letter, setLetter] = useState(() => loadLetterDraft() ?? EMPTY_LETTER);
+  const [part, setPart] = useState(0);
   const [errors, setErrors] = useState({});
-  const [triedSaving, setTriedSaving] = useState(false);
+  const [checking, setChecking] = useState(false); // once they've pressed Next/Save, re-check as they type
+  const [saving, setSaving] = useState(false);
   const [savedEntry, setSavedEntry] = useState(null);
   const [toast, setToast] = useState(null);
   const toastTimer = useRef(null);
   const fields = useRef({});
+  const headingRef = useRef(null);
+  const previewRef = useRef(null);
+  const firstRender = useRef(true);
 
   const theme = getTheme(letter.theme);
-  const set = (patch) => setLetter((l) => ({ ...l, ...patch }));
+  const set = (patch) => {
+    setLetter((l) => ({ ...l, ...patch }));
+    setSavedEntry(null);
+  };
 
-  // keep the draft, and once they've tried to save, re-check as they type
   useEffect(() => {
     const t = setTimeout(() => saveLetterDraft(letter), 300);
-    if (triedSaving) setErrors(validateLetter(letter));
+    if (checking) setErrors(validateLetter(letter));
     return () => clearTimeout(t);
-  }, [letter, triedSaving]);
+  }, [letter, checking]);
 
-  const notify = (text, action) => {
+  // When the step changes, bring its heading into view and announce it.
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    headingRef.current?.focus({ preventScroll: true });
+    headingRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [part]);
+
+  const notify = (text) => {
     clearTimeout(toastTimer.current);
-    setToast({ text, action, id: Date.now() });
+    setToast({ text, id: Date.now() });
     toastTimer.current = setTimeout(() => setToast(null), 5000);
   };
 
@@ -81,22 +106,32 @@ export default function Composer() {
     fields.current.message?.focus();
   };
 
-  const save = async () => {
-    setTriedSaving(true);
+  // Check only the fields in the given steps. Returns true when they're fine.
+  const checkParts = (upTo) => {
+    setChecking(true);
     const found = validateLetter(letter);
     setErrors(found);
-    const first = FIELD_ORDER.find((f) => found[f]);
-    if (first) {
-      fields.current[first]?.focus();
-      notify('A few things need fixing before this can be saved.');
+    for (let i = 0; i <= upTo; i += 1) {
+      const bad = PARTS[i].fields.find((f) => found[f]);
+      if (bad) {
+        setPart(i);
+        setTimeout(() => fields.current[bad]?.focus(), 50);
+        return false;
+      }
+    }
+    return true;
+  };
+
+  const goTo = (i) => {
+    if (i <= part || checkParts(i - 1)) setPart(i);
+  };
+
+  const save = async () => {
+    if (!checkParts(PARTS.length - 1)) {
+      notify('Something needs fixing first. It’s highlighted in red.');
       return;
     }
-    const clean = {
-      ...letter,
-      title: letter.title.trim(),
-      message: letter.message.trim(),
-      signature: letter.signature.trim(),
-    };
+    const clean = { ...letter, title: letter.title.trim(), message: letter.message.trim(), signature: letter.signature.trim() };
     if (user) {
       setSaving(true);
       try {
@@ -132,240 +167,324 @@ export default function Composer() {
     );
   }
 
-  const fieldProps = (name) => ({
+  const fieldProps = (name, hintId) => ({
     id: `letter-${name}`,
     ref: (el) => (fields.current[name] = el),
     'aria-invalid': errors[name] ? true : undefined,
-    'aria-describedby': errors[name] ? `letter-${name}-error` : undefined,
+    'aria-describedby': [errors[name] ? `letter-${name}-error` : null, hintId].filter(Boolean).join(' ') || undefined,
   });
-  const ErrorText = ({ name }) =>
+  const errorText = (name) =>
     errors[name] ? (
       <p className="field__error" id={`letter-${name}-error`}>
         {errors[name]}
       </p>
     ) : null;
 
+  const current = PARTS[part];
+  const isLast = part === PARTS.length - 1;
+
   return (
     <div className="composer container">
       <header className="composer__head">
         <Steps />
         <h1>Write the letter</h1>
+        <p className="composer__intro">
+          Three short steps. The preview shows exactly what they&rsquo;ll see when they open your envelope.
+        </p>
       </header>
 
       <div className="composer__grid">
         {/* ---------------- preview ---------------- */}
-        <section className="composer__preview" aria-label="Preview">
+        <section className="composer__preview" aria-label="Preview" ref={previewRef}>
+          <p className="composer__preview-label">Preview</p>
           <div className="preview-scene">
             <div className="preview-scene__bouquet">
               <BouquetScene arrangement={arrangement} title="Your bouquet" />
             </div>
-            <span className="preview-scene__tag">{letter.title.trim() || 'Your title goes here'}</span>
+            <span className="preview-scene__tag">{letter.title.trim() || 'Your bouquet’s name'}</span>
             <LetterCard letter={letter} className="preview-scene__letter" />
           </div>
         </section>
 
-        {/* ---------------- form ---------------- */}
-        <form
-          className="composer__form"
-          noValidate
-          onSubmit={(e) => {
-            e.preventDefault();
-            save();
-          }}
-        >
-          <fieldset className="field">
-            <legend>What is it for?</legend>
-            <div className="choices choices--wrap" role="radiogroup" aria-label="Theme">
-              {THEMES.map((t) => (
-                <Choice
-                  key={t.id}
-                  checked={letter.theme === t.id}
-                  onSelect={() => set(t.anonymous ? { theme: t.id, anonymous: true } : { theme: t.id })}
-                  className="choice--pill"
+        {/* ---------------- the three steps ---------------- */}
+        <div className="composer__side">
+          <ol className="parts" aria-label="Letter steps">
+            {PARTS.map((p, i) => (
+              <li key={p.id}>
+                <button
+                  type="button"
+                  className={`parts__btn ${i === part ? 'is-current' : ''} ${i < part ? 'is-done' : ''}`}
+                  aria-current={i === part ? 'step' : undefined}
+                  onClick={() => goTo(i)}
                 >
-                  {t.label}
-                </Choice>
-              ))}
-            </div>
-          </fieldset>
-
-          <div className="field">
-            <label htmlFor="letter-title">Bouquet title</label>
-            <input
-              {...fieldProps('title')}
-              type="text"
-              value={letter.title}
-              maxLength={LIMITS.title + 20}
-              placeholder="For Asha, with thanks"
-              onChange={(e) => set({ title: e.target.value })}
-            />
-            <div className="field__meta">
-              <ErrorText name="title" />
-              <Counter value={letter.title} max={LIMITS.title} />
-            </div>
-          </div>
-
-          <div className="field">
-            <label htmlFor="letter-recipient">
-              Recipient&rsquo;s username <span className="field__optional">optional for now</span>
-            </label>
-            <div className="field__prefix">
-              <span aria-hidden="true">@</span>
-              <input
-                {...fieldProps('recipient')}
-                type="text"
-                value={letter.recipient}
-                autoCapitalize="none"
-                autoCorrect="off"
-                spellCheck="false"
-                placeholder="asha_k"
-                onChange={(e) => set({ recipient: e.target.value.toLowerCase().replace(/^@/, '').replace(/\s/g, '').slice(0, 20) })}
-              />
-            </div>
-            <ErrorText name="recipient" />
-            <p className="field__hint">When sending is switched on (Phase 5), we&rsquo;ll check this person has an account.</p>
-          </div>
-
-          <div className="field">
-            <label htmlFor="letter-message">Your letter</label>
-            <textarea
-              {...fieldProps('message')}
-              rows={7}
-              value={letter.message}
-              placeholder={theme.starters[0]}
-              onChange={(e) => set({ message: e.target.value })}
-            />
-            <div className="field__meta">
-              <ErrorText name="message" />
-              <Counter value={letter.message} max={LIMITS.message} />
-            </div>
-            <div className="starters">
-              <span className="starters__label">Need a first line?</span>
-              {theme.starters.map((line) => (
-                <button key={line} type="button" className="starters__line" onClick={() => addStarter(line)}>
-                  {line}
+                  <span className="parts__num" aria-hidden="true">
+                    {i < part ? '✓' : i + 1}
+                  </span>
+                  {p.label}
                 </button>
-              ))}
+              </li>
+            ))}
+          </ol>
+
+          <form
+            className="composer__form"
+            noValidate
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (isLast) save();
+              else goTo(part + 1);
+            }}
+          >
+            <h2 className="composer__part-title" tabIndex={-1} ref={headingRef}>
+              <span className="composer__part-count">
+                Step {part + 1} of {PARTS.length}
+              </span>
+              {current.title}
+            </h2>
+            {part > 0 && (
+              <button
+                type="button"
+                className="btn btn--ghost composer__peek"
+                onClick={() => previewRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+              >
+                Show the preview
+              </button>
+            )}
+
+            {/* ---------- 1. who it's for ---------- */}
+            {current.id === 'who' && (
+              <>
+                <fieldset className="field">
+                  <legend>What&rsquo;s the occasion?</legend>
+                  <p className="field__hint field__hint--top">We&rsquo;ll suggest a few first lines to match. You can change everything.</p>
+                  <div className="choices choices--wrap" role="radiogroup" aria-label="Occasion">
+                    {THEMES.map((t) => (
+                      <Choice
+                        key={t.id}
+                        checked={letter.theme === t.id}
+                        onSelect={() => set(t.anonymous ? { theme: t.id, anonymous: true } : { theme: t.id })}
+                        className="choice--pill"
+                      >
+                        {t.label}
+                      </Choice>
+                    ))}
+                  </div>
+                </fieldset>
+
+                <div className="field">
+                  <label htmlFor="letter-recipient">
+                    Their username <span className="field__optional">optional</span>
+                  </label>
+                  <div className="field__prefix">
+                    <span aria-hidden="true">@</span>
+                    <input
+                      {...fieldProps('recipient', 'letter-recipient-hint')}
+                      type="text"
+                      value={letter.recipient}
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                      spellCheck="false"
+                      placeholder="asha_k"
+                      onChange={(e) => set({ recipient: e.target.value.toLowerCase().replace(/^@/, '').replace(/[^a-z0-9_]/g, '').slice(0, 20) })}
+                    />
+                  </div>
+                  {errorText('recipient')}
+                  <p className="field__hint" id="letter-recipient-hint">
+                    The name they use on Petal &amp; Post. Not sure yet? Leave it empty; you can choose them when you send.
+                  </p>
+                </div>
+
+                <div className="field">
+                  <label htmlFor="letter-title">Give your bouquet a name</label>
+                  <input
+                    {...fieldProps('title', 'letter-title-hint')}
+                    type="text"
+                    value={letter.title}
+                    maxLength={LIMITS.title + 20}
+                    placeholder="For Asha, with thanks"
+                    onChange={(e) => set({ title: e.target.value })}
+                  />
+                  <div className="field__meta">
+                    {errorText('title') ?? (
+                      <p className="field__hint" id="letter-title-hint">
+                        They&rsquo;ll see it on the envelope before they open it.
+                      </p>
+                    )}
+                    <Counter value={letter.title} max={LIMITS.title} />
+                  </div>
+                </div>
+              </>
+            )}
+
+            {/* ---------- 2. the message ---------- */}
+            {current.id === 'write' && (
+              <>
+                <div className="field">
+                  <label htmlFor="letter-message">Your message</label>
+                  <textarea
+                    {...fieldProps('message')}
+                    rows={7}
+                    value={letter.message}
+                    placeholder={theme.starters[0]}
+                    onChange={(e) => set({ message: e.target.value })}
+                  />
+                  <div className="field__meta">
+                    {errorText('message')}
+                    <Counter value={letter.message} max={LIMITS.message} />
+                  </div>
+                  <div className="starters">
+                    <span className="starters__label">Stuck? Tap a line to start with it:</span>
+                    {theme.starters.map((line) => (
+                      <button key={line} type="button" className="starters__line" onClick={() => addStarter(line)}>
+                        {line}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="field">
+                  <label htmlFor="letter-signature">Sign it</label>
+                  <input
+                    {...fieldProps('signature')}
+                    type="text"
+                    value={letter.anonymous ? '' : letter.signature}
+                    disabled={letter.anonymous}
+                    placeholder={letter.anonymous ? 'Hidden: they won’t see who it’s from' : 'Your name, e.g. Meera'}
+                    onChange={(e) => set({ signature: e.target.value })}
+                  />
+                  {errorText('signature')}
+                  <label className="toggle">
+                    <input type="checkbox" checked={letter.anonymous} onChange={(e) => set({ anonymous: e.target.checked })} />
+                    <span className="toggle__track" aria-hidden="true" />
+                    Send it anonymously (they won&rsquo;t see who it&rsquo;s from)
+                  </label>
+                </div>
+              </>
+            )}
+
+            {/* ---------- 3. decorate ---------- */}
+            {current.id === 'decorate' && (
+              <>
+                <p className="field__hint field__hint--top">
+                  Everything here is optional, and it already looks lovely as it is. Each change shows in the preview straight away.
+                </p>
+
+                <fieldset className="field">
+                  <legend>Letter paper</legend>
+                  <div className="choices" role="radiogroup" aria-label="Letter paper">
+                    {LETTER_PAPERS.map((p) => (
+                      <Choice key={p.id} checked={letter.paper === p.id} onSelect={() => set({ paper: p.id })} className="choice--paper" label={p.name}>
+                        <span className={`paper-chip paper-chip--${p.id}`} style={{ '--chip-bg': p.bg, '--chip-ink': p.ink }}>
+                          Aa
+                        </span>
+                        <span className="choice__name">{p.name}</span>
+                      </Choice>
+                    ))}
+                  </div>
+                </fieldset>
+
+                <fieldset className="field">
+                  <legend>Handwriting</legend>
+                  <div className="choices choices--wrap" role="radiogroup" aria-label="Handwriting">
+                    {HANDWRITING.map((h) => (
+                      <Choice key={h.id} checked={letter.font === h.id} onSelect={() => set({ font: h.id })} className="choice--hand" label={h.name}>
+                        <span className="choice__sample" style={{ fontFamily: h.family, fontSize: `${h.size * 1.1}rem` }}>
+                          Dear you
+                        </span>
+                        <span className="choice__name">{h.name}</span>
+                      </Choice>
+                    ))}
+                  </div>
+                </fieldset>
+
+                <fieldset className="field">
+                  <legend>
+                    Stamp <span className="field__optional">top corner of the letter</span>
+                  </legend>
+                  <div className="choices choices--wrap" role="radiogroup" aria-label="Stamp">
+                    {STAMPS.map((s) => (
+                      <Choice key={s.id} checked={letter.stamp === s.id} onSelect={() => set({ stamp: s.id })} className="choice--stamp" label={s.name}>
+                        {s.id === 'none' ? <span className="choice__none">None</span> : <Stamp stamp={s.id} className="choice__stamp" />}
+                      </Choice>
+                    ))}
+                  </div>
+                </fieldset>
+
+                <div className="field field--split">
+                  <fieldset>
+                    <legend>
+                      Wax seal <span className="field__optional">at the bottom</span>
+                    </legend>
+                    <div className="swatches" role="radiogroup" aria-label="Wax seal colour">
+                      {SEALS.map((s) => (
+                        <button
+                          key={s.id}
+                          type="button"
+                          role="radio"
+                          aria-checked={letter.seal === s.id}
+                          className="swatch"
+                          style={{ '--swatch': s.color, '--swatch-deep': s.shade }}
+                          onClick={() => set({ seal: s.id })}
+                        >
+                          <span className="visually-hidden">{s.name}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </fieldset>
+                  <fieldset>
+                    <legend>
+                      Pressed flowers <span className="field__optional">in the corners</span>
+                    </legend>
+                    <div className="choices choices--wrap" role="radiogroup" aria-label="Pressed flowers in the corners">
+                      {CORNERS.map((c) => (
+                        <Choice key={c.id} checked={letter.corners === c.id} onSelect={() => set({ corners: c.id })} className="choice--corner" label={c.name}>
+                          {c.flower ? <FlowerArt type={c.flower} variant={c.variant} cropHead className="choice__corner-art" /> : <span className="choice__none">None</span>}
+                        </Choice>
+                      ))}
+                    </div>
+                  </fieldset>
+                </div>
+              </>
+            )}
+
+            <div className="composer__actions">
+              {part === 0 ? (
+                <Link to="/create" className="btn btn--quiet">
+                  Back to the bouquet
+                </Link>
+              ) : (
+                <button type="button" className="btn btn--quiet" onClick={() => setPart(part - 1)}>
+                  Back
+                </button>
+              )}
+              <button type="submit" className="btn btn--primary" disabled={saving}>
+                {isLast ? (saving ? 'Saving…' : 'Save bouquet and letter') : `Next: ${PARTS[part + 1].label.toLowerCase()}`}
+              </button>
             </div>
-          </div>
 
-          <div className="field">
-            <label htmlFor="letter-signature">Signed</label>
-            <input
-              {...fieldProps('signature')}
-              type="text"
-              value={letter.signature}
-              disabled={letter.anonymous}
-              placeholder={letter.anonymous ? 'Hidden: sending anonymously' : 'Meera'}
-              onChange={(e) => set({ signature: e.target.value })}
-            />
-            <ErrorText name="signature" />
-            <label className="toggle">
-              <input type="checkbox" checked={letter.anonymous} onChange={(e) => set({ anonymous: e.target.checked })} />
-              <span className="toggle__track" aria-hidden="true" />
-              Keep my name secret
-            </label>
-          </div>
-
-          <fieldset className="field">
-            <legend>Paper</legend>
-            <div className="choices" role="radiogroup" aria-label="Letter paper">
-              {LETTER_PAPERS.map((p) => (
-                <Choice key={p.id} checked={letter.paper === p.id} onSelect={() => set({ paper: p.id })} className="choice--paper" label={p.name}>
-                  <span className={`paper-chip paper-chip--${p.id}`} style={{ '--chip-bg': p.bg, '--chip-ink': p.ink }}>
-                    Aa
-                  </span>
-                  <span className="choice__name">{p.name}</span>
-                </Choice>
-              ))}
-            </div>
-          </fieldset>
-
-          <fieldset className="field">
-            <legend>Handwriting</legend>
-            <div className="choices choices--wrap" role="radiogroup" aria-label="Handwriting">
-              {HANDWRITING.map((h) => (
-                <Choice key={h.id} checked={letter.font === h.id} onSelect={() => set({ font: h.id })} className="choice--hand" label={h.name}>
-                  <span className="choice__sample" style={{ fontFamily: h.family, fontSize: `${h.size * 1.1}rem` }}>
-                    Dear you
-                  </span>
-                  <span className="choice__name">{h.name}</span>
-                </Choice>
-              ))}
-            </div>
-          </fieldset>
-
-          <fieldset className="field">
-            <legend>Stamp</legend>
-            <div className="choices choices--wrap" role="radiogroup" aria-label="Stamp">
-              {STAMPS.map((s) => (
-                <Choice key={s.id} checked={letter.stamp === s.id} onSelect={() => set({ stamp: s.id })} className="choice--stamp" label={s.name}>
-                  {s.id === 'none' ? <span className="choice__none">None</span> : <Stamp stamp={s.id} className="choice__stamp" />}
-                </Choice>
-              ))}
-            </div>
-          </fieldset>
-
-          <div className="field field--split">
-            <fieldset>
-              <legend>Wax seal</legend>
-              <div className="swatches" role="radiogroup" aria-label="Wax seal colour">
-                {SEALS.map((s) => (
-                  <button
-                    key={s.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={letter.seal === s.id}
-                    className="swatch"
-                    style={{ '--swatch': s.color, '--swatch-deep': s.shade }}
-                    onClick={() => set({ seal: s.id })}
-                  >
-                    <span className="visually-hidden">{s.name}</span>
-                  </button>
-                ))}
+            {savedEntry && (
+              <div className="composer__next" role="status">
+                <p>
+                  <strong>Saved{savedEntry.cloud ? ' to your account' : ' on this device'}.</strong> Sending it to{' '}
+                  {letter.recipient ? `@${letter.recipient}` : 'someone'} arrives in Phase 5.{' '}
+                  {savedEntry.cloud ? (
+                    <>
+                      You&rsquo;ll find it on your <Link to="/profile">profile</Link>.
+                    </>
+                  ) : configured ? (
+                    <>
+                      <Link to="/signin?next=/create/letter">Sign in</Link> to keep it in your account.
+                    </>
+                  ) : (
+                    <>
+                      You&rsquo;ll find it under <em>Saved</em> in the studio.
+                    </>
+                  )}
+                </p>
               </div>
-            </fieldset>
-            <fieldset>
-              <legend>Pressed flowers</legend>
-              <div className="choices choices--wrap" role="radiogroup" aria-label="Pressed flowers in the corners">
-                {CORNERS.map((c) => (
-                  <Choice key={c.id} checked={letter.corners === c.id} onSelect={() => set({ corners: c.id })} className="choice--corner" label={c.name}>
-                    {c.flower ? <FlowerArt type={c.flower} variant={c.variant} cropHead className="choice__corner-art" /> : <span className="choice__none">None</span>}
-                  </Choice>
-                ))}
-              </div>
-            </fieldset>
-          </div>
-
-          <div className="composer__actions">
-            <Link to="/create" className="btn btn--quiet">
-              Back to the bouquet
-            </Link>
-            <button type="submit" className="btn btn--primary" disabled={saving}>
-              {saving ? 'Saving…' : 'Save bouquet and letter'}
-            </button>
-          </div>
-
-          {savedEntry && (
-            <div className="composer__next" role="status">
-              <p>
-                <strong>Saved{savedEntry.cloud ? ' to your account' : ' on this device'}.</strong> Sending it to{' '}
-                {letter.recipient ? `@${letter.recipient}` : 'someone'} arrives in Phase 5.{' '}
-                {savedEntry.cloud ? (
-                  <>
-                    You&rsquo;ll find it on your <Link to="/profile">profile</Link>.
-                  </>
-                ) : configured ? (
-                  <>
-                    <Link to="/signin?next=/create/letter">Sign in</Link> to keep it in your account.
-                  </>
-                ) : (
-                  <>You&rsquo;ll find it under <em>Saved</em> in the studio.</>
-                )}
-              </p>
-            </div>
-          )}
-        </form>
+            )}
+          </form>
+        </div>
       </div>
 
       <div className="toast-region" aria-live="polite">

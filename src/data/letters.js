@@ -143,8 +143,8 @@ export function validateLetter(letter) {
   const errors = {};
   const title = letter.title.trim();
   const message = letter.message.trim();
-  if (!title) errors.title = 'Give your bouquet a title, so they know what it is for.';
-  else if (title.length > LIMITS.title) errors.title = `Keep the title under ${LIMITS.title} characters.`;
+  if (!title) errors.title = 'Give your bouquet a name. They’ll see it on the envelope.';
+  else if (title.length > LIMITS.title) errors.title = `Keep the name under ${LIMITS.title} characters.`;
   if (!message) errors.message = 'Write a few words. Even one line is enough.';
   else if (message.length > LIMITS.message) errors.message = `Letters can be up to ${LIMITS.message} characters.`;
   if (letter.recipient && !USERNAME_PATTERN.test(letter.recipient))

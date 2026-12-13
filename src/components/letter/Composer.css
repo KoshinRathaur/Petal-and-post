@@ -295,3 +295,122 @@
     gap: 1.4rem;
   }
 }
+
+/* ---------- step-by-step layout ---------- */
+
+.composer__intro {
+  margin-top: 0.5rem;
+  color: var(--ink-soft);
+  max-width: 52ch;
+}
+
+.composer__preview-label {
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  margin-bottom: 0.5rem;
+}
+
+.composer__side {
+  display: grid;
+  gap: 1.4rem;
+  align-content: start;
+}
+
+.parts {
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+.parts__btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0.3rem 0.6rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+  font-size: 0.92rem;
+  white-space: nowrap;
+}
+.parts__btn:hover {
+  color: var(--ink);
+}
+.parts__num {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  font-size: 0.78rem;
+  flex: none;
+}
+.parts__btn.is-done .parts__num {
+  background: var(--sage);
+  border-color: var(--sage);
+  color: #fff;
+}
+.parts__btn.is-current {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 2px 8px -4px rgba(0, 0, 0, 0.3);
+}
+.parts__btn.is-current .parts__num {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.composer__part-title {
+  font-size: var(--step-2);
+  font-style: italic;
+  scroll-margin-top: 96px;
+  outline: none;
+}
+.composer__part-count {
+  display: block;
+  font-family: var(--font-ui);
+  font-style: normal;
+  font-size: 0.85rem;
+  color: var(--accent);
+  margin-bottom: 0.2rem;
+}
+
+.field__hint--top {
+  margin: -0.2rem 0 0.7rem;
+}
+
+@media (max-width: 560px) {
+  .parts__btn {
+    font-size: 0.8rem;
+    gap: 0.3rem;
+    padding-inline: 0.3rem;
+  }
+}
+
+/* on phones the preview is above the form, so offer a quick way back to it */
+.composer__peek {
+  display: none;
+  justify-self: start;
+  min-height: 40px;
+  padding: 0.4rem 1rem;
+  font-size: 0.9rem;
+}
+.composer__preview {
+  scroll-margin-top: 88px;
+}
+@media (max-width: 960px) {
+  .composer__peek {
+    display: inline-flex;
+  }
+}
