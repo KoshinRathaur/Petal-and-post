@@ -69,14 +69,14 @@
     radial-gradient(circle var(--r), #0000 97%, #000) calc(var(--r) * -1) calc(var(--r) * -1) /
       calc(var(--r) * 2 + var(--s)) calc(var(--r) * 2 + var(--s)) round,
     linear-gradient(#000 0 0) content-box;
-  transform: rotate(2deg);
 }
 
 .stamp__inner {
   position: relative;
   background:
-    radial-gradient(120% 80% at 50% 0%, #f2f4f8 0%, transparent 70%),
-    var(--mist);
+    radial-gradient(90% 60% at 80% 8%, #ffe9b8 0%, transparent 60%),
+    radial-gradient(100% 70% at 10% 100%, #f9cfd8 0%, transparent 65%),
+    linear-gradient(170deg, #d8e3fb 0%, #e9ecf7 55%, #f6e4ea 100%);
   outline: 1px solid var(--line);
   outline-offset: -10px;
   padding: 1.4rem 1rem 0.6rem;

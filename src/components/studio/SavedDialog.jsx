@@ -1,0 +1,32 @@
+import BouquetScene from '../flowers/BouquetScene.jsx';
+import Dialog from './Dialog.jsx';
+
+export default function SavedDialog({ open, onClose, saved, onOpen, onDelete }) {
+  return (
+    <Dialog open={open} onClose={onClose} labelledBy="saved-title" className="dialog--saved">
+      <div className="dialog__head">
+        <h2 id="saved-title">Saved bouquets</h2>
+        <button className="dialog__close" onClick={onClose} aria-label="Close">×</button>
+      </div>
+      <p className="saved__note">These are kept in this browser. Once accounts arrive, they&rsquo;ll be saved to your garden instead.</p>
+      {saved.length === 0 ? (
+        <p className="saved__empty">Nothing saved yet. Arrange a bouquet, then press Save.</p>
+      ) : (
+        <ul className="saved__list">
+          {saved.map((entry) => (
+            <li key={entry.id} className="saved__item">
+              <BouquetScene arrangement={entry.arrangement} className="saved__art" title="" />
+              <span className="saved__date">
+                {new Date(entry.savedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
+              </span>
+              <div className="saved__actions">
+                <button className="chip" onClick={() => onOpen(entry)}>Open</button>
+                <button className="chip chip--danger" onClick={() => onDelete(entry.id)}>Delete</button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Dialog>
+  );
+}

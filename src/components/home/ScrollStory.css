@@ -1,0 +1,246 @@
+/* The section is 400% of the screen tall; that length is the "scroll track".
+   The sticky child stays pinned for the whole of it. */
+.story {
+  position: relative;
+  height: 420vh;
+  margin-top: var(--section);
+  background:
+    radial-gradient(60% 50% at 75% 45%, rgba(242, 184, 196, 0.18), transparent 70%),
+    radial-gradient(50% 40% at 20% 80%, rgba(126, 156, 235, 0.16), transparent 70%),
+    var(--spruce);
+  color: var(--paper);
+}
+
+.story__sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+.story__grid {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  align-items: center;
+  gap: clamp(2rem, 5vw, 5rem);
+}
+
+.story__text h2 {
+  font-size: var(--step-3);
+  font-style: italic;
+  margin-bottom: 2rem;
+}
+
+.story__steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1.3rem;
+}
+
+.story__step {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 1rem;
+  opacity: 0.32;
+  transition: opacity 0.5s var(--ease);
+}
+.story__step.is-active {
+  opacity: 1;
+}
+
+.story__num {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.2rem;
+  transition: background-color 0.5s, color 0.5s;
+}
+.story__step.is-active .story__num {
+  background: var(--butter);
+  border-color: var(--butter);
+  color: var(--spruce);
+}
+
+.story__step h3 {
+  font-size: var(--step-2);
+}
+.story__step p {
+  margin-top: 0.2rem;
+  color: var(--mist);
+  max-width: 34ch;
+}
+
+.story__rail {
+  margin-top: 2rem;
+  height: 2px;
+  background: rgba(220, 227, 222, 0.2);
+  max-width: 22rem;
+}
+.story__rail span {
+  display: block;
+  height: 100%;
+  background: var(--butter);
+  transform-origin: left;
+}
+
+/* ---- the stage ---- */
+
+.story__stage {
+  position: relative;
+  width: min(100%, 68vh, 600px);
+  aspect-ratio: 1;
+  justify-self: center;
+}
+
+.story__bouquet {
+  position: absolute;
+  inset: 0 12%;
+  z-index: 2;
+}
+.story__bouquet svg {
+  width: 100%;
+  height: 100%;
+}
+
+.story__letter {
+  position: absolute;
+  right: 0;
+  top: 18%;
+  width: 46%;
+  min-height: 52%;
+  padding: 1.4rem 1.3rem;
+  background: #fbf7ee;
+  color: #3b2f2a;
+  border-radius: 3px;
+  box-shadow: 0 30px 50px -25px rgba(0, 0, 0, 0.55);
+  transform-origin: left center;
+  z-index: 3;
+  background-image: repeating-linear-gradient(transparent 0 31px, rgba(84, 112, 208, 0.18) 31px 32px);
+}
+.story__ink {
+  font-family: var(--font-hand);
+  font-size: clamp(1rem, 0.8rem + 0.6vw, 1.3rem);
+  line-height: 32px;
+}
+.story__ink p + p {
+  margin-top: 0.4rem;
+}
+.story__sign {
+  text-align: right;
+  color: #c2364d;
+}
+
+.story__envelope {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 30%;
+  z-index: 4;
+  perspective: 900px;
+}
+.story__env-body {
+  width: 100%;
+  filter: drop-shadow(0 30px 30px rgba(0, 0, 0, 0.4));
+}
+.story__flap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  transform-origin: top center;
+}
+.story__seal {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  margin: -32px 0 0 -32px;
+}
+.story__mark {
+  position: absolute;
+  right: 2%;
+  top: 4%;
+  width: 46%;
+  color: rgba(30, 58, 51, 0.6);
+  transform: rotate(-8deg);
+}
+
+.story__garden {
+  position: absolute;
+  inset: 2% 20% 6%;
+  border-radius: 999px 999px 18px 18px;
+  background:
+    radial-gradient(80% 60% at 50% 30%, #fde6c4 0%, transparent 70%),
+    linear-gradient(180deg, #f6d9e1, #cfe0c8);
+  box-shadow: inset 0 0 0 6px rgba(247, 248, 244, 0.7);
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 1.2rem;
+}
+.story__garden-label {
+  font-family: var(--font-hand);
+  font-size: 1.15rem;
+  color: var(--spruce);
+  background: rgba(247, 248, 244, 0.85);
+  padding: 0.2rem 0.9rem;
+  border-radius: 999px;
+}
+
+@media (max-width: 860px) {
+  .story__sticky {
+    align-items: flex-start;
+    padding-top: 84px;
+  }
+  .story__grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  .story__text {
+    order: 2;
+  }
+  .story__text h2 {
+    display: none;
+  }
+  .story__step {
+    display: none;
+  }
+  .story__step.is-active {
+    display: grid;
+  }
+  .story__stage {
+    width: min(100%, 52svh);
+  }
+  .story__rail {
+    margin-top: 1rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .story__letter {
+    width: 52%;
+    right: -2%;
+    padding: 0.9rem 0.8rem;
+    background-image: repeating-linear-gradient(transparent 0 23px, rgba(84, 112, 208, 0.18) 23px 24px);
+  }
+  .story__ink {
+    font-size: 0.82rem;
+    line-height: 24px;
+  }
+  .story__garden {
+    inset: 2% 12% 6%;
+  }
+  .story__garden-label {
+    font-size: 0.85rem;
+  }
+}

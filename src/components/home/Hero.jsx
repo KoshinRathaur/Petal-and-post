@@ -1,11 +1,13 @@
+import { useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import Bouquet from '../flowers/Bouquet.jsx';
 import FloatingPetals from '../ui/FloatingPetals.jsx';
 import Postmark from '../ui/Postmark.jsx';
 import './Hero.css';
 
 const HERO_STEMS = [
+  { type: 'eucalyptus', variant: 'silver' },
   { type: 'lavender', variant: 'purple' },
   { type: 'rose', variant: 'blush' },
   { type: 'hydrangea', variant: 'blue' },
@@ -17,6 +19,16 @@ const HERO_STEMS = [
 
 export default function Hero() {
   const reduce = useReducedMotion();
+  const heroRef = useRef(null);
+
+  // Scroll effect: as the hero scrolls away, the stamp drifts down and turns
+  // a little while the words lift and fade. `p` goes from 0 to 1.
+  const { scrollYProgress: p } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
+  const artY = useTransform(p, [0, 1], [0, 160]);
+  const artRotate = useTransform(p, [0, 1], [2, 9]);
+  const copyY = useTransform(p, [0, 1], [0, -70]);
+  const copyOpacity = useTransform(p, [0, 0.8], [1, 0]);
+
   const rise = (delay) =>
     reduce
       ? {}
@@ -27,10 +39,10 @@ export default function Hero() {
         };
 
   return (
-    <section className="hero">
+    <section className="hero" ref={heroRef}>
       <FloatingPetals />
       <div className="container hero__grid">
-        <div className="hero__copy">
+        <motion.div className="hero__copy" style={reduce ? undefined : { y: copyY, opacity: copyOpacity }}>
           <motion.h1 className="hero__title" {...rise(0.1)}>
             A little something, just for you.
           </motion.h1>
@@ -49,25 +61,25 @@ export default function Hero() {
               Explore the garden
             </Link>
           </motion.div>
-        </div>
+        </motion.div>
 
-        <div className="hero__art">
+        <motion.div className="hero__art" style={reduce ? { rotate: 2 } : { y: artY, rotate: artRotate }}>
           <div className="stamp">
             <div className="stamp__inner">
               <Bouquet
                 stems={HERO_STEMS}
-                wrap="#C9D3E6"
-                ribbon="#1E3A33"
+                paper="airmail"
+                ribbon={{ style: 'bow', color: 'spruce' }}
                 animate
                 sway
                 className="hero__bouquet"
-                title="A wrapped bouquet of lavender, roses, hydrangea, tulips, peony, forget-me-nots and cherry blossom"
+                title="A wrapped bouquet of eucalyptus, lavender, roses, hydrangea, tulips, peony, forget-me-nots and cherry blossom"
               />
               <span className="stamp__value">with love</span>
             </div>
           </div>
           <Postmark className="hero__postmark" />
-        </div>
+        </motion.div>
       </div>
     </section>
   );

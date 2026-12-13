@@ -20,28 +20,6 @@
   margin-block: 2.5rem 2rem;
 }
 
-.chip {
-  min-height: 40px;
-  padding: 0.4rem 1.1rem;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: transparent;
-  cursor: pointer;
-  font-size: 0.95rem;
-  transition:
-    background-color 0.2s,
-    color 0.2s,
-    border-color 0.2s;
-}
-.chip:hover {
-  border-color: var(--spruce);
-}
-.chip.is-on {
-  background: var(--spruce);
-  border-color: var(--spruce);
-  color: var(--paper);
-}
-
 .garden__grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));

@@ -2,7 +2,7 @@
 
 A little garden of messages: arrange a bouquet, tuck a letter inside, send it to someone.
 
-This repository is built in phases. **Phase 1 (this version)** covers the homepage, navigation, the visual identity, the flower carousel and the Garden page. Every link works. The pages for later phases show a placeholder telling you which phase builds them.
+This repository is built in phases. **Phases 1 and 2 are done**: the homepage (with its scroll story), navigation, visual identity, flower carousel, the Garden page, and the bouquet studio at `/create`. The Inbox and Profile pages show a placeholder saying which phase builds them.
 
 ---
 
@@ -56,11 +56,19 @@ petal-and-post/
     │   ├── global.css      base styles shared by every page
     │   └── buttons.css
     ├── data/
-    │   └── flowers.js      the 12 flowers, their colours and meanings, plus the 4 collections
+    │   ├── flowers.js      the 12 flowers, their colours and meanings
+    │   ├── decor.js        greenery (eucalyptus, fern, olive) and extras (pearls, butterfly)
+    │   ├── catalog.js      one lookup for anything that can go in a bouquet
+    │   ├── wrapping.js     wrapping papers, ribbon styles and colours
+    │   └── templates.js    the ready-made bouquets (the first four are the homepage collections)
+    ├── utils/
+    │   └── color.js        darken / lighten a colour
     ├── components/
     │   ├── layout/         Navbar, Footer, Layout (page frame), Page (fade between pages)
-    │   ├── flowers/        FlowerArt (draws one flower in SVG), Bouquet (draws a wrapped bouquet)
-    │   ├── home/           the homepage sections: Hero, FlowerOfTheDay, FlowerCarousel, Collections, HowItWorks
+    │   ├── flowers/        FlowerArt (one flower), BouquetScene (a whole arrangement), Bouquet (stems → arrangement)
+    │   ├── home/           homepage sections: Hero, FlowerOfTheDay, FlowerCarousel, Collections, ScrollStory
+    │   ├── studio/         the bouquet studio: Studio, StudioCanvas, Palette, Inspector, TemplateStrip,
+    │   │                   PreviewDialog, SavedDialog, useHistory (undo/redo), storage (saving)
     │   └── ui/             small reusable bits: WaxSeal, Postmark, FloatingPetals, Unfinished
     └── pages/              one file per page: Home, Garden, Create, Inbox, Profile, NotFound
 ```
@@ -76,6 +84,24 @@ The fonts are Bodoni Moda (headings), Jost (interface text) and La Belle Aurore 
 ### How the flowers are drawn
 
 There are no image files. `FlowerArt.jsx` builds each flower from SVG shapes (petals rotated around a centre). Every flower uses the same 120 × 200 drawing box with the stem end at the bottom centre, so `Bouquet.jsx` can rotate and scale any flower around that point and they all meet in the wrapping paper. The studio in Phase 2 reuses exactly these pieces.
+
+### How the studio works
+
+An arrangement is plain data:
+
+```js
+{
+  items:  [{ id: 'i1', type: 'rose', variant: 'blush', x: 300, y: 558, rotation: -12, scale: 1.7 }, ...],
+  paper:  'airmail',
+  ribbon: { style: 'bow', color: 'spruce' }
+}
+```
+
+`BouquetScene` draws any arrangement, and the studio only ever changes this object. `useHistory.js` keeps older copies of it, which is all undo and redo are. In Phase 4 this same object goes into the `flower_data` / `wrapping_data` columns in Supabase.
+
+For now, **Save** stores bouquets in your browser (`localStorage`) on this device only. Your work in progress is also kept automatically, so a refresh doesn't lose it. Phase 4 moves saving to the database.
+
+Studio controls: tap a flower to drop it into the bouquet, or drag it from the left panel onto the paper. Drag a flower to move it. Drag the round handle above it to turn it and change its size. Keyboard: arrows move, `[` `]` turn, `-` `+` resize, Delete removes, Ctrl Z / Ctrl Y undo and redo.
 
 ## 4. Save your work with Git and GitHub
 
@@ -127,7 +153,7 @@ How we will handle them:
 | Phase | What gets built |
 |---|---|
 | **1 ✓** | Homepage, navigation, look and feel, flower carousel, Garden page |
-| 2 | Bouquet studio: drag, rotate, resize, colours, wrapping, ribbon, undo/redo, templates |
+| **2 ✓** | Bouquet studio: drag, rotate, resize, colours, wrapping, ribbon, undo/redo, templates; homepage scroll story |
 | 3 | Letter composer: paper, handwriting fonts, stamps, themes, live preview |
 | 4 | Supabase: tables, Row Level Security, sign up / log in / log out, usernames |
 | 5 | Sending: find a user, send, private share links, anonymous option |

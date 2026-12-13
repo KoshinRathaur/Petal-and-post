@@ -11,7 +11,7 @@
 .collection__art {
   aspect-ratio: 4 / 5;
   border-radius: 999px 999px var(--radius-l) var(--radius-l);
-  background: color-mix(in srgb, var(--tint) 45%, var(--paper));
+  background: color-mix(in srgb, var(--tint) 55%, var(--paper));
   display: grid;
   place-items: end center;
   padding: 1.2rem 0.6rem 0;

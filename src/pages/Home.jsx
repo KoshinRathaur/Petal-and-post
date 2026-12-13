@@ -3,7 +3,7 @@ import Hero from '../components/home/Hero.jsx';
 import FlowerOfTheDay from '../components/home/FlowerOfTheDay.jsx';
 import FlowerCarousel from '../components/home/FlowerCarousel.jsx';
 import Collections from '../components/home/Collections.jsx';
-import HowItWorks from '../components/home/HowItWorks.jsx';
+import ScrollStory from '../components/home/ScrollStory.jsx';
 
 export default function Home() {
   return (
@@ -12,7 +12,7 @@ export default function Home() {
       <FlowerOfTheDay />
       <FlowerCarousel />
       <Collections />
-      <HowItWorks />
+      <ScrollStory />
     </Page>
   );
 }

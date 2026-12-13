@@ -1,7 +1,7 @@
 import './HowItWorks.css';
 
 // These really are steps in order, so they get numbers.
-const STEPS = [
+export const STEPS = [
   { title: 'Arrange', text: 'Pick stems from the garden and place them by hand, or start from a ready-made bouquet.' },
   { title: 'Write', text: 'Choose your paper and handwriting, then say what you have been meaning to say.' },
   { title: 'Send', text: 'Post it to someone on Petal & Post, or share a private link. You can stay anonymous.' },

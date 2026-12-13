@@ -6,13 +6,13 @@
 // Because they all share that box, the bouquet code can rotate and scale any
 // flower around its stem end and they will all meet neatly in the wrapping.
 
-import { getVariant } from '../../data/flowers';
+import { getItemDef, getItemVariant } from '../../data/catalog';
 
 const CX = 60;
 const CY = 62;
-const STEM = '#5E7D5F';
-const LEAF = '#7E9C7A';
-const LEAF_DEEP = '#5E7D5F';
+const STEM = '#4F7D52';
+const LEAF = '#6FA06A';
+const LEAF_DEEP = '#4F7D52';
 
 /* ---------- small helpers ---------- */
 
@@ -290,11 +290,105 @@ function Lavender({ c }) {
   );
 }
 
+/* ---------- greenery and extras ---------- */
+
+function Eucalyptus({ c }) {
+  const leaves = [
+    [60, 40, 12], [49, 58, 11], [71, 66, 11], [47, 84, 12], [73, 94, 12], [49, 114, 13], [71, 126, 13], [50, 148, 12],
+  ];
+  return (
+    <g>
+      <path d="M60 200 C 58 160 64 100 60 34" stroke="#7A8F7F" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+      {leaves.map(([x, y, r], i) => (
+        <g key={i}>
+          <circle cx={x} cy={y} r={r} fill={i % 2 ? c.petal : c.deep} />
+          <circle cx={x - r * 0.25} cy={y - r * 0.25} r={r * 0.55} fill={c.light} opacity="0.35" />
+        </g>
+      ))}
+    </g>
+  );
+}
+
+function Fern({ c }) {
+  const pinnae = [];
+  for (let i = 0; i < 13; i += 1) {
+    const y = 40 + i * 11;
+    const len = 6 + i * 2.1;
+    pinnae.push(
+      <path key={`l${i}`} d={leafPath(len, 3 + i * 0.25)} fill={i % 2 ? c.petal : c.deep} transform={`translate(60 ${y}) rotate(${-150 + i})`} />,
+      <path key={`r${i}`} d={leafPath(len, 3 + i * 0.25)} fill={i % 2 ? c.deep : c.petal} transform={`translate(60 ${y + 4}) rotate(${-30 - i})`} />,
+    );
+  }
+  return (
+    <g>
+      <path d="M60 200 C 61 150 58 90 60 30" stroke={c.deep} strokeWidth="2" fill="none" strokeLinecap="round" />
+      {pinnae}
+      <path d={leafPath(10, 3)} fill={c.petal} transform="translate(60 31) rotate(-90)" />
+    </g>
+  );
+}
+
+function Olive({ c }) {
+  const leaves = [
+    [60, 36, -95], [58, 56, -150], [62, 66, -30], [58, 86, -155], [62, 98, -25], [58, 118, -150], [62, 130, -28], [59, 150, -152],
+  ];
+  return (
+    <g>
+      <path d="M60 200 C 63 160 56 100 60 34" stroke="#8A8270" strokeWidth="2" fill="none" strokeLinecap="round" />
+      {leaves.map(([x, y, a], i) => (
+        <path key={i} d={leafPath(30, 4.5)} fill={i % 2 ? c.petal : c.deep} transform={`translate(${x} ${y}) rotate(${a})`} />
+      ))}
+      <ellipse cx="66" cy="78" rx="4" ry="5.5" fill="#3F4A2C" />
+      <ellipse cx="53" cy="106" rx="4" ry="5.5" fill="#4B5734" />
+    </g>
+  );
+}
+
+function Pearls({ c }) {
+  const sprays = [
+    { a: -14, n: 7 },
+    { a: 0, n: 9 },
+    { a: 13, n: 6 },
+  ];
+  return (
+    <g>
+      {sprays.map(({ a, n }, i) => (
+        <g key={i} transform={`rotate(${a} 60 200)`}>
+          <path d="M60 200 L60 40" stroke="#B9B2A2" strokeWidth="0.9" />
+          {Array.from({ length: n }, (_, j) => (
+            <g key={j}>
+              <circle cx="60" cy={44 + j * 13} r={4.4 - j * 0.15} fill={c.petal} stroke={c.deep} strokeWidth="0.6" />
+              <circle cx="58.7" cy={42.7 + j * 13} r="1.3" fill={c.light} />
+            </g>
+          ))}
+        </g>
+      ))}
+    </g>
+  );
+}
+
+function Butterfly({ c }) {
+  const wing = 'M0 0 C -8 -26 -38 -30 -36 -10 C -34 4 -14 6 0 0Z';
+  const low = 'M0 2 C -6 18 -26 26 -28 12 C -28 4 -12 2 0 2Z';
+  return (
+    <g transform={`translate(${CX} ${CY})`}>
+      <path d={wing} fill={c.petal} stroke={c.deep} strokeWidth="1.2" />
+      <path d={wing} fill={c.petal} stroke={c.deep} strokeWidth="1.2" transform="scale(-1 1)" />
+      <path d={low} fill={c.light} stroke={c.deep} strokeWidth="1.2" />
+      <path d={low} fill={c.light} stroke={c.deep} strokeWidth="1.2" transform="scale(-1 1)" />
+      <circle cx="-22" cy="-14" r="4" fill={c.deep} opacity="0.55" />
+      <circle cx="22" cy="-14" r="4" fill={c.deep} opacity="0.55" />
+      <ellipse rx="2.6" ry="13" fill="#2E2A26" />
+      <path d="M-1 -12 C -4 -20 -8 -24 -11 -26 M1 -12 C 4 -20 8 -24 11 -26" stroke="#2E2A26" strokeWidth="1" fill="none" />
+    </g>
+  );
+}
+
 /* ---------- public components ---------- */
 
 // The flower as an SVG <g>, ready to be placed inside a bigger drawing (a bouquet).
 export function FlowerGlyph({ type, variant }) {
-  const c = typeof variant === 'object' && variant ? variant : getVariant(type, variant);
+  const c = typeof variant === 'object' && variant ? variant : getItemVariant(type, variant);
   if (!c) return null;
 
   switch (type) {
@@ -306,6 +400,16 @@ export function FlowerGlyph({ type, variant }) {
       return <BabysBreath c={c} />;
     case 'lavender':
       return <Lavender c={c} />;
+    case 'eucalyptus':
+      return <Eucalyptus c={c} />;
+    case 'fern':
+      return <Fern c={c} />;
+    case 'olive':
+      return <Olive c={c} />;
+    case 'pearls':
+      return <Pearls c={c} />;
+    case 'butterfly':
+      return <Butterfly c={c} />;
     default: {
       const head = heads[type];
       if (!head) return null;
@@ -321,7 +425,9 @@ export function FlowerGlyph({ type, variant }) {
 
 // A stand-alone flower illustration.
 export default function FlowerArt({ type, variant, title, className, cropHead = false }) {
-  const viewBox = cropHead ? '0 0 120 130' : '0 0 120 200';
+  // Butterflies have no stem, so "cropping to the head" means zooming in on the middle.
+  const centred = getItemDef(type)?.anchor === 'center';
+  const viewBox = centred ? '14 20 92 84' : cropHead ? '0 0 120 130' : '0 0 120 200';
   return (
     <svg viewBox={viewBox} className={className} role={title ? 'img' : 'presentation'} aria-label={title} aria-hidden={title ? undefined : true}>
       <FlowerGlyph type={type} variant={variant} />

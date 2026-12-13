@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom';
-import { COLLECTIONS, getFlower } from '../../data/flowers';
+import { COLLECTIONS } from '../../data/templates';
+import { getItemDef } from '../../data/catalog';
+import { getPaper } from '../../data/wrapping';
 import Bouquet from '../flowers/Bouquet.jsx';
 import './Collections.css';
 
@@ -13,11 +15,11 @@ export default function Collections() {
 
       <div className="collections__grid">
         {COLLECTIONS.map((c) => {
-          const names = [...new Set(c.stems.map((s) => getFlower(s.type).name.toLowerCase()))];
+          const names = [...new Set(c.stems.map((s) => getItemDef(s.type).name.toLowerCase()))];
           return (
             <article key={c.id} className="collection">
-              <div className="collection__art" style={{ '--tint': c.wrap }}>
-                <Bouquet stems={c.stems} wrap={c.wrap} ribbon={c.ribbon} title={`${c.title}: ${names.join(', ')}`} />
+              <div className="collection__art" style={{ '--tint': getPaper(c.paper).color }}>
+                <Bouquet stems={c.stems} extras={c.extras} paper={c.paper} ribbon={c.ribbon} title={`${c.title}: ${names.join(', ')}`} />
               </div>
               <h3 className="collection__title">{c.title}</h3>
               <p className="collection__blurb">{c.blurb}</p>

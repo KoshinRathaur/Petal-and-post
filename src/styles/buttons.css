@@ -35,6 +35,7 @@
 /* the quieter partner: text with a hand-drawn underline */
 .btn--quiet {
   padding-inline: 0.4rem;
+  background-color: transparent;
   border-radius: var(--radius-s);
   color: var(--spruce);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 6' preserveAspectRatio='none'%3E%3Cpath d='M1 3 C 30 5 70 1 99 3' stroke='%231e3a33' stroke-width='1.2' fill='none' stroke-linecap='round' opacity='.55'/%3E%3C/svg%3E");
@@ -55,3 +56,27 @@
 .btn--ghost:hover {
   border-color: var(--spruce);
 }
+
+/* small pill buttons: filters, options */
+.chip {
+  min-height: 40px;
+  padding: 0.4rem 1.1rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  cursor: pointer;
+  font-size: 0.95rem;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    border-color 0.2s;
+}
+.chip:hover {
+  border-color: var(--spruce);
+}
+.chip.is-on {
+  background: var(--spruce);
+  border-color: var(--spruce);
+  color: var(--paper);
+}
+
