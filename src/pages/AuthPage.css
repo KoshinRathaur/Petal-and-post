@@ -1,0 +1,125 @@
+.auth {
+  padding-top: clamp(2rem, 6vw, 4rem);
+}
+
+.auth__card {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  max-width: 940px;
+  margin-inline: auto;
+  border-radius: 28px;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-paper);
+}
+
+.auth__art {
+  background: var(--stage);
+  display: grid;
+  place-items: center;
+  padding: 2rem 1.5rem;
+}
+.auth__art svg {
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+}
+
+.auth__body {
+  padding: clamp(1.8rem, 4vw, 3rem);
+}
+.auth__body h1 {
+  font-size: var(--step-3);
+  font-style: italic;
+}
+.auth__lede {
+  margin-top: 0.4rem;
+  color: var(--ink-soft);
+}
+
+.auth__form {
+  display: grid;
+  gap: 1.1rem;
+  margin-top: 1.6rem;
+}
+
+.auth .field input:not([type='checkbox']) {
+  background: var(--bg);
+}
+.field__password {
+  position: relative;
+}
+.field__password input {
+  padding-right: 4.5rem !important;
+}
+.field__reveal {
+  position: absolute;
+  right: 0.4rem;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  padding: 0.4rem 0.6rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.88rem;
+}
+.field__reveal:hover {
+  color: var(--ink);
+}
+.name-free {
+  color: var(--sage) !important;
+}
+.name-taken {
+  color: var(--danger) !important;
+}
+
+.auth__ok {
+  margin-top: 1rem;
+  padding: 0.7rem 1rem;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--sage) 20%, var(--surface));
+}
+.auth__submit {
+  width: 100%;
+  margin-top: 0.3rem;
+}
+.auth__submit:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+.auth__switch {
+  margin-top: 1.4rem;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+.auth__switch a {
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+.auth__sent h1 {
+  margin-bottom: 0.8rem;
+}
+.auth__sent p + p {
+  margin-top: 0.6rem;
+}
+.auth__muted {
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+}
+
+@media (max-width: 760px) {
+  .auth__card {
+    grid-template-columns: 1fr;
+  }
+  .auth__art {
+    max-height: 220px;
+    padding-top: 1rem;
+    overflow: hidden;
+  }
+  .auth__art svg {
+    max-width: 200px;
+  }
+}

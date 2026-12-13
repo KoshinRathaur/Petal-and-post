@@ -94,6 +94,7 @@ export default function StudioCanvas({ arrangement, selectedId, onSelect, transi
   const g = selected ? geometry(selected) : null;
 
   return (
+    <>
     <div className="canvas">
       <BouquetScene
         arrangement={arrangement}
@@ -163,12 +164,16 @@ export default function StudioCanvas({ arrangement, selectedId, onSelect, transi
           </g>
         )}
       </BouquetScene>
+    </div>
 
-      {arrangement.items.length === 0 && onEmptyTemplate && (
-        <button className="canvas__template-cta btn btn--ghost" onClick={onEmptyTemplate}>
+    {/* Sits under the paper rather than on it, so it never covers the bouquet. */}
+    {arrangement.items.length === 0 && onEmptyTemplate && (
+      <p className="canvas__template-cta">
+        <button className="btn btn--ghost" onClick={onEmptyTemplate}>
           Or start from a ready-made bouquet
         </button>
-      )}
-    </div>
+      </p>
+    )}
+    </>
   );
 }

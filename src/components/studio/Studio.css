@@ -167,11 +167,8 @@
   stroke-linecap: round;
 }
 .canvas__template-cta {
-  position: absolute;
-  left: 50%;
-  top: 46%;
-  transform: translateX(-50%);
-  white-space: nowrap;
+  margin: 1rem 0 0;
+  text-align: center;
 }
 
 .has-templates .canvas {

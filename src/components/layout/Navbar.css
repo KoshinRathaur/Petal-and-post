@@ -65,6 +65,34 @@
   cursor: pointer;
   transition: border-color 0.2s, transform 0.4s var(--ease);
 }
+.nav__avatar {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  text-decoration: none;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.2rem;
+}
+.nav__signin {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 0 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  text-decoration: none;
+  font-size: 0.95rem;
+  white-space: nowrap;
+}
+.nav__signin:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
 .theme-toggle:hover {
   border-color: var(--ink);
   transform: rotate(-15deg);

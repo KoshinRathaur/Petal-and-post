@@ -1,6 +1,7 @@
 @import './tokens.css';
 @import './buttons.css';
 @import './feedback.css';
+@import './forms.css';
 
 *,
 *::before,

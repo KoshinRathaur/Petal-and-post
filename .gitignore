@@ -6,3 +6,6 @@ dist
 .env
 .env.local
 .env.*.local
+
+# local database used by supabase/tests
+.pgtest-data

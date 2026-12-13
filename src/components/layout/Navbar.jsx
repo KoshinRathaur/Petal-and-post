@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import WaxSeal from '../ui/WaxSeal.jsx';
 import ThemeToggle from '../ui/ThemeToggle.jsx';
+import { useAuth } from '../../auth/AuthProvider.jsx';
 import './Navbar.css';
 
 const LINKS = [
@@ -14,6 +15,7 @@ const LINKS = [
 
 export default function Navbar({ unreadCount = 0 }) {
   const [open, setOpen] = useState(false);
+  const { configured, user, profile } = useAuth();
   const { pathname } = useLocation();
 
   // Close the mobile menu after navigating.
@@ -29,6 +31,16 @@ export default function Navbar({ unreadCount = 0 }) {
 
         <div className="nav__end">
         <ThemeToggle />
+        {configured &&
+          (user ? (
+            <Link to="/profile" className="nav__avatar" aria-label={`Your profile${profile ? `, @${profile.username}` : ''}`}>
+              {(profile?.display_name || profile?.username || user.email || '?').charAt(0).toUpperCase()}
+            </Link>
+          ) : (
+            <Link to="/signin" className="nav__signin">
+              Sign in
+            </Link>
+          ))}
         <button
           className="nav__toggle"
           aria-expanded={open}

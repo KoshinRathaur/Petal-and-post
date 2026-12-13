@@ -2,7 +2,9 @@
 
 A little garden of messages: arrange a bouquet, tuck a letter inside, send it to someone.
 
-This repository is built in phases. **Phases 1 to 3 are done**: the homepage (with its scroll story), navigation, light and dark themes, the flower carousel, the Garden page, the bouquet studio at `/create`, and the letter composer at `/create/letter`. The Inbox and Profile pages show a placeholder saying which phase builds them.
+This repository is built in phases. **Phases 1 to 4 are done**: the homepage (with its scroll story), navigation, light and dark themes, the flower carousel, the Garden page, the bouquet studio at `/create`, the letter composer at `/create/letter`, and accounts (sign up, sign in, profile) backed by a Supabase database. The Inbox shows a placeholder until Phase 6.
+
+**Doing Phase 4 for the first time?** Jump to [Phase 4 setup](#phase-4-setup-connect-supabase). Until you do it, the app still runs; bouquets just save in the browser.
 
 ---
 
@@ -45,12 +47,21 @@ petal-and-post/
 ├── package.json            project name, scripts, and the list of libraries
 ├── vite.config.js          settings for Vite (the dev server / bundler)
 ├── vercel.json             tells Vercel to send every URL to index.html (needed for /garden, /inbox…)
-├── .env.example            template for your secret settings (copy to .env.local in Phase 4)
+├── .env.example            template for your settings (copy to .env.local, see Phase 4 setup)
 ├── .gitignore              files Git must never upload (node_modules, .env.local…)
 ├── public/                 files served as-is (favicon)
+├── supabase/
+│   ├── migrations/0001_petal_and_post.sql   ★ the database: tables, security rules, sign-up trigger
+│   └── tests/permissions.test.mjs           optional: proves the security rules on a local copy
 └── src/
     ├── main.jsx            entry point: loads fonts + global CSS, starts React and the router
     ├── App.jsx             the list of pages (routes)
+    ├── lib/
+    │   ├── supabase.js     ★ the Supabase client, made from your two .env.local values
+    │   └── cloudBouquets.js  save / list / delete bouquets in the database
+    ├── auth/
+    │   ├── AuthProvider.jsx  who is signed in, shared with every page (useAuth)
+    │   └── RequireAuth.jsx   wrap a page so only signed-in people can open it
     ├── styles/
     │   ├── tokens.css      ★ all colours (light and dark), fonts and sizes; change the look here
     │   ├── global.css      base styles shared by every page
@@ -73,7 +84,7 @@ petal-and-post/
     │   │                   PreviewDialog, SavedDialog, Steps, useHistory (undo/redo), storage (saving)
     │   ├── letter/         the letter composer: Composer, LetterCard (the letter itself), Stamp
     │   └── ui/             small reusable bits: WaxSeal, Postmark, FloatingPetals, ThemeToggle, Unfinished
-    └── pages/              one file per page: Home, Garden, Create, Inbox, Profile, NotFound
+    └── pages/              one file per page: Home, Garden, Create, Write, Inbox, Profile, AuthPage, NotFound
 ```
 
 **Rule of thumb:** a *page* is something with its own URL; a *component* is a reusable piece of a page. Each component keeps its CSS in a file next to it.
@@ -106,7 +117,7 @@ An arrangement is plain data:
 
 `BouquetScene` draws any arrangement, and the studio only ever changes this object. `useHistory.js` keeps older copies of it, which is all undo and redo are. In Phase 4 this same object goes into the `flower_data` / `wrapping_data` columns in Supabase.
 
-For now, **Save** stores bouquets in your browser (`localStorage`) on this device only. Your work in progress is also kept automatically, so a refresh doesn't lose it. Phase 4 moves saving to the database.
+When you're signed in, **Save** stores the bouquet in your Supabase account. When you're not, it stays in this browser (`localStorage`). Your work in progress is always kept in the browser, so a refresh doesn't lose it.
 
 Studio controls: tap a flower to drop it into the bouquet, or drag it from the left panel onto the paper. Drag a flower to move it. Drag the round handle above it to turn it and change its size. Keyboard: arrows move, `[` `]` turn, `-` `+` resize, Delete removes, Ctrl Z / Ctrl Y undo and redo.
 
@@ -124,7 +135,7 @@ The composer edits one `letter` object, and the preview draws that same object:
 
 `validateLetter()` in `src/data/letters.js` checks it before saving: a title (up to 60 characters), a message (up to 1000), a username made of lowercase letters, numbers and underscores (3 to 20), and a signature of up to 40. Errors appear next to the field, and the cursor jumps to the first one.
 
-In Phase 4 these fields map onto the `bouquets` table: `title`, `message`, `sender_signature`, `is_anonymous`, and `recipient_id` (looked up from the username). The look (paper, handwriting, stamp, seal, corners) goes into a JSON column next to the wrapping.
+In the database these fields live in the `bouquets` table: `title`, `message`, `sender_signature` and `is_anonymous`. The look (paper, handwriting, stamp, seal, corners) goes into the `letter_data` JSON column, next to `flower_data` and `wrapping_data`. The translation happens in `src/lib/cloudBouquets.js`. `recipient_id` is filled in when the bouquet is actually sent (Phase 5).
 
 ## 4. Save your work with Git and GitHub
 
@@ -153,23 +164,112 @@ From now on, after each change: `git add .` → `git commit -m "what changed"` �
 
 Every `git push` to `main` now redeploys the site automatically.
 
-## 6. API keys: the idea before we use them (Phase 4)
+## 6. API keys, explained
 
 Supabase gives you two kinds of key:
 
 | Key | Looks like | Where it may live | What it can do |
 |---|---|---|---|
-| **Publishable** | `sb_publishable_…` | In the browser. It is meant to be public. | Only what your **Row Level Security** rules allow |
-| **Secret** | `sb_secret_…` | Only on a server. Never in React code. | Everything, ignoring all security rules |
+| **Publishable** | `sb_publishable_…` | In the browser. It is meant to be public. | Only what the **Row Level Security** rules allow |
+| **Secret** | `sb_secret_…` | Only on a server. **Never** in this React app. | Everything, ignoring all security rules |
 
-(Older Supabase projects call these the `anon` and `service_role` keys; Supabase is retiring those names.)
+(Older Supabase projects call these the `anon` and `service_role` keys. Supabase is retiring those names.)
 
-How we will handle them:
+Why it's fine for the publishable key to be public: Vite copies every `VITE_…` variable into the JavaScript that every visitor downloads, so anyone *can* read it. The protection is the database rules in `supabase/migrations/0001_petal_and_post.sql`. For example, "a person can only see bouquets where they are the sender". Even with the key, a stranger gets nothing they aren't allowed.
 
-1. Copy `.env.example` to a new file called `.env.local` and paste in your project URL and publishable key.
-2. Vite only exposes variables that start with `VITE_` to the browser, and you read them in code as `import.meta.env.VITE_SUPABASE_URL`.
-3. `.env.local` is in `.gitignore`, so it never goes to GitHub. On Vercel, you type the same two values into **Project → Settings → Environment Variables**.
-4. The real protection is not hiding the key, it's the database rules (RLS) that say "a user can only read bouquets where they are the sender or the recipient". We write those in Phase 4.
+This app never needs the secret key. `src/lib/supabase.js` refuses to start if a secret key is pasted in by mistake.
+
+## Phase 4 setup: connect Supabase
+
+Supabase moves its menus around now and then. If a label below doesn't match exactly, look for the nearest equivalent.
+
+### Step 1: create a project
+
+1. Sign in at supabase.com and click **New project**.
+2. Name it `petal-and-post` and pick the region closest to you (Mumbai, if you're in India).
+3. Set a **database password** and keep it in a password manager. The app doesn't use it, but you may need it later.
+4. Wait a minute or two for the project to start.
+
+### Step 2: create the tables and rules
+
+1. Left sidebar: **SQL Editor** → **New query**.
+2. Open `supabase/migrations/0001_petal_and_post.sql` in VS Code, copy all of it, paste it in, and click **Run**. You should see *Success. No rows returned*.
+3. Check in **Table Editor**: there are four tables (`profiles`, `flowers`, `bouquets`, `saved_bouquets`), and `flowers` has 12 rows.
+
+Run this file **once**. Running it again gives "already exists" errors and changes nothing.
+
+### Step 3: copy your project URL and publishable key
+
+1. Click **Connect** at the top of the dashboard, or go to **Project Settings → API Keys**.
+2. Copy the **Project URL** (`https://abcd1234.supabase.co`).
+3. Copy the **Publishable key** (`sb_publishable_…`). If you only see `anon` and `service_role`, click **Create new API keys** first.
+
+### Step 4: put them in `.env.local`
+
+In the project folder:
+
+```bash
+cp .env.example .env.local
+```
+
+Open `.env.local` and paste your two values:
+
+```
+VITE_SUPABASE_URL=https://abcd1234.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_xxxxxxxxxxxx
+```
+
+Then **stop and restart** `npm run dev`, because Vite only reads `.env.local` when it starts. A **Sign in** button appears next to the theme toggle.
+
+Check that Git ignores it: `git status` must **not** list `.env.local`.
+
+### Step 5: tell Supabase where your site lives
+
+**Authentication → URL Configuration**:
+
+- **Site URL**: `http://localhost:5173` for now.
+- **Redirect URLs**: add `http://localhost:5173/**`. After Step 7, add your Vercel address too (`https://your-site.vercel.app/**`).
+
+These are where the "confirm your email" link is allowed to send people back to.
+
+### Step 6: try it
+
+1. Click **Sign in → Make an account**, choose a username, and sign up.
+2. Supabase emails a confirmation link (check spam). Click it and you land back on the site, signed in. *The free built-in email service only sends a few emails per hour and is meant for testing. While developing, you can turn off **Authentication → Sign In / Providers → Email → Confirm email** so new accounts are signed in at once. Turn it back on before real people use the site.*
+3. In **Table Editor → profiles**, your row appears. That row was made by the `handle_new_user` trigger in the SQL file.
+4. Arrange a bouquet and click **Save**. A row appears in **bouquets**, and your bouquet shows on **My Profile**.
+5. Sign out and sign back in: everything is still there.
+
+Bouquets you saved in the browser before you had an account show up on the profile page under **On this device**, with a button to move them into your account.
+
+### Step 7: add the keys to Vercel
+
+Your `.env.local` never leaves your computer, so Vercel needs its own copy:
+
+1. Vercel → your project → **Settings → Environment Variables**.
+2. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` with the same values, for **Production** and **Preview**.
+3. **Deployments** → the latest one → **⋯ → Redeploy**. Variables are baked in when the site is built, so an old build won't see them.
+4. Back in Supabase (Step 5), set **Site URL** to your Vercel address and add it to **Redirect URLs**.
+
+### Optional: test the security rules yourself
+
+```bash
+npm install --no-save embedded-postgres@17.12.0-beta.19 pg
+node supabase/tests/permissions.test.mjs
+```
+
+This starts a throwaway Postgres on your computer (not your real project), runs the SQL file, then acts as different people to prove who can see and change what. Expect `30 passed, 0 failed`.
+
+### What the database looks like
+
+| Table | What it holds | Who can see a row |
+|---|---|---|
+| `profiles` | username, display name | any signed-in person (needed to find someone to send to) |
+| `flowers` | the 12 flowers and meanings | everyone |
+| `bouquets` | stems, wrapping, letter, sender, recipient | for now, only the person who made it; recipients get a safe way in during Phases 5 and 6 |
+| `saved_bouquets` | your Forever Garden, with notes | only you |
+
+Some things the database itself enforces, whatever the website does: usernames are 3–20 lowercase letters, numbers or underscores, and can't be changed. A bouquet has 1–40 stems. Titles are up to 60 characters and messages up to 1000. Nobody can save a bouquet "as" someone else, and a sent bouquet can't be edited or deleted.
 
 ## 7. The roadmap
 
@@ -178,7 +278,7 @@ How we will handle them:
 | **1 ✓** | Homepage, navigation, look and feel, flower carousel, Garden page |
 | **2 ✓** | Bouquet studio: drag, rotate, resize, colours, wrapping, ribbon, undo/redo, templates; homepage scroll story |
 | **3 ✓** | Letter composer: paper, handwriting fonts, stamps, themes, live preview; light/dark themes |
-| 4 | Supabase: tables, Row Level Security, sign up / log in / log out, usernames |
+| **4 ✓** | Supabase: tables, Row Level Security, sign up / sign in / sign out, usernames, profile, saving to your account |
 | 5 | Sending: find a user, send, private share links, anonymous option |
 | 6 | Inbox: envelopes, opening animation, unread badge |
 | 7 | Forever Garden, saved bouquets, notes, reply bouquets |

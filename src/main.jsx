@@ -10,12 +10,15 @@ import '@fontsource-variable/caveat';
 import '@fontsource/homemade-apple';
 import '@fontsource-variable/dancing-script';
 import App from './App.jsx';
+import { AuthProvider } from './auth/AuthProvider.jsx';
 import './styles/global.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
-      <App />
+      <AuthProvider>
+        <App />
+      </AuthProvider>
     </BrowserRouter>
   </StrictMode>,
 );

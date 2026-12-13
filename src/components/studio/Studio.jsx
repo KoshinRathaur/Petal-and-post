@@ -21,6 +21,9 @@ import { arrangementFromStems, newId } from '../flowers/Bouquet.jsx';
 import { GATHER } from '../flowers/BouquetScene.jsx';
 import { getItemDef } from '../../data/catalog';
 import { getTemplate } from '../../data/templates';
+import { useAuth } from '../../auth/AuthProvider.jsx';
+import { deleteFromCloud, listMyBouquets, saveToCloud } from '../../lib/cloudBouquets';
+import { friendlyError } from '../../lib/supabase';
 import './Studio.css';
 
 const MAX_ITEMS = 40;
@@ -43,7 +46,9 @@ export default function Studio() {
   const [panel, setPanel] = useState('add'); // which bottom panel shows on phones
   const [previewOpen, setPreviewOpen] = useState(false);
   const [savedOpen, setSavedOpen] = useState(false);
+  const { user } = useAuth();
   const [saved, setSaved] = useState(() => listSaved());
+  const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState(null);
   const toastTimer = useRef(null);
 
@@ -152,9 +157,40 @@ export default function Studio() {
     notify('Cleared.', { label: 'Undo', fn: history.undo });
   };
 
-  const save = () => {
+  // Signed in: saved bouquets live in your account. Signed out: in this browser.
+  const refreshSaved = useCallback(async () => {
+    if (!user) {
+      setSaved(listSaved());
+      return;
+    }
+    try {
+      setSaved(await listMyBouquets());
+    } catch (err) {
+      notify(`Couldn't load your saved bouquets. ${friendlyError(err)}`);
+    }
+  }, [user, notify]);
+
+  useEffect(() => {
+    refreshSaved();
+  }, [refreshSaved]);
+
+  const save = async () => {
     if (!arr.items.length) {
       notify('Add at least one flower before saving.');
+      return;
+    }
+    if (user) {
+      setSaving(true);
+      try {
+        await saveToCloud(arr);
+        await refreshSaved();
+        setPreviewOpen(false);
+        notify('Bouquet saved to your account.', { label: 'See saved', fn: () => setSavedOpen(true) });
+      } catch (err) {
+        notify(`Couldn't save. ${friendlyError(err)}`);
+      } finally {
+        setSaving(false);
+      }
       return;
     }
     const entry = saveBouquet(arr);
@@ -164,7 +200,7 @@ export default function Studio() {
     }
     setSaved(listSaved());
     setPreviewOpen(false);
-    notify('Bouquet saved on this device.', { label: 'See saved', fn: () => setSavedOpen(true) });
+    notify('Saved on this device. Sign in to keep bouquets in your account.', { label: 'See saved', fn: () => setSavedOpen(true) });
   };
 
   const goWrite = () => {
@@ -278,7 +314,7 @@ export default function Studio() {
           <button className="tool" onClick={() => setPreviewOpen(true)} disabled={!arr.items.length} aria-label="Preview">
             <EyeIcon /> <span>Preview</span>
           </button>
-          <button className="tool" onClick={save} aria-label="Save bouquet">
+          <button className="tool" onClick={save} disabled={saving} aria-label="Save bouquet">
             <SaveIcon /> <span>Save</span>
           </button>
           <button className="btn btn--primary tool--save" onClick={goWrite}>
@@ -361,6 +397,7 @@ export default function Studio() {
         open={savedOpen}
         onClose={() => setSavedOpen(false)}
         saved={saved}
+        inAccount={Boolean(user)}
         onOpen={(entry) => {
           history.set(entry.arrangement);
           if (entry.letter) saveLetterDraft(entry.letter);
@@ -368,9 +405,17 @@ export default function Studio() {
           setSavedOpen(false);
           notify('Saved bouquet opened.');
         }}
-        onDelete={(id) => {
-          deleteSaved(id);
-          setSaved(listSaved());
+        onDelete={async (id) => {
+          if (user) {
+            try {
+              await deleteFromCloud(id);
+            } catch (err) {
+              notify(`Couldn't delete. ${friendlyError(err)}`);
+            }
+          } else {
+            deleteSaved(id);
+          }
+          refreshSaved();
         }}
       />
     </div>

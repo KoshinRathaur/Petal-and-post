@@ -1,0 +1,134 @@
+.profile {
+  padding-top: clamp(2rem, 6vw, 4rem);
+  display: grid;
+  gap: 1.6rem;
+}
+
+.profile__head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.2rem;
+}
+.profile__head h1 {
+  font-size: var(--step-3);
+  font-style: italic;
+}
+.profile__avatar {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 2rem;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+.profile__signout {
+  margin-left: auto;
+}
+.profile__muted {
+  color: var(--ink-soft);
+}
+.profile__small {
+  font-size: 0.88rem;
+}
+
+.profile__panel {
+  padding: 1.5rem 1.6rem;
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.profile__panel h2,
+.profile__made h2 {
+  font-size: var(--step-2);
+  font-style: italic;
+  margin-bottom: 1rem;
+}
+.profile__panel--note {
+  background: color-mix(in srgb, var(--butter) 18%, var(--surface));
+}
+.profile__panel--note p {
+  margin-bottom: 1rem;
+  max-width: 60ch;
+}
+.profile__form {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.profile__form .field {
+  flex: 1 1 280px;
+  max-width: 420px;
+}
+.profile__form .btn {
+  margin-top: 1.95rem;
+}
+
+.profile__made-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+}
+.profile__empty {
+  padding: 2.5rem 1rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-l);
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+}
+.profile__grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1.2rem;
+}
+.profile__card {
+  padding: 0.8rem 0.8rem 1rem;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.profile__card-art {
+  border-radius: 12px;
+  background: var(--stage);
+}
+.profile__card-art svg {
+  width: 100%;
+  height: auto;
+}
+.profile__card h3 {
+  margin-top: 0.7rem;
+  font-size: var(--step-1);
+  font-style: italic;
+}
+.profile__card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.7rem;
+}
+.profile__card-actions .chip {
+  min-height: 36px;
+  font-size: 0.88rem;
+}
+
+@media (max-width: 560px) {
+  .profile__signout {
+    margin-left: 0;
+  }
+  .profile__form .btn {
+    margin-top: 0;
+  }
+}

@@ -110,10 +110,17 @@
   --danger: #ff8a80;
   --warning: #ffc14d;
 
+  /* "Moonlit greenhouse": deep teal glass, a pale moon top-right, a few stars,
+     and a soft green glow rising from the beds below. */
   --stage:
-    radial-gradient(60% 45% at 80% 8%, rgba(255, 196, 92, 0.35) 0%, transparent 70%),
-    radial-gradient(80% 60% at 10% 100%, rgba(255, 95, 140, 0.28) 0%, transparent 70%),
-    linear-gradient(170deg, #1b2a55 0%, #231f47 55%, #3a1f3c 100%);
+    radial-gradient(circle, rgba(255, 255, 255, 0.55) 0 0.8px, transparent 1.3px) 13px 21px / 97px 89px,
+    radial-gradient(circle, rgba(255, 246, 214, 0.4) 0 0.7px, transparent 1.2px) 51px 7px / 61px 73px,
+    radial-gradient(34% 26% at 80% 12%, rgba(247, 240, 206, 0.34) 0%, rgba(247, 240, 206, 0.08) 55%, transparent 75%),
+    radial-gradient(80% 45% at 30% 105%, rgba(111, 214, 152, 0.24) 0%, transparent 70%),
+    linear-gradient(178deg, #12343a 0%, #0f2a30 45%, #0b1d20 100%);
+  /* Other moods to try: swap the last line above for one of these.
+     Dusk:     linear-gradient(170deg, #1b2a55 0%, #231f47 55%, #3a1f3c 100%)
+     Aurora:   linear-gradient(170deg, #0d2b35 0%, #123b3a 45%, #2a2350 100%) */
 
   --tint-fill: 8%;
   --tint-glow: 42%;

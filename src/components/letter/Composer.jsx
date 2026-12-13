@@ -11,6 +11,9 @@ import LetterCard from './LetterCard.jsx';
 import Stamp from './Stamp.jsx';
 import Steps from '../studio/Steps.jsx';
 import { loadDraft, loadLetterDraft, saveBouquet, saveLetterDraft } from '../studio/storage.js';
+import { useAuth } from '../../auth/AuthProvider.jsx';
+import { saveToCloud } from '../../lib/cloudBouquets';
+import { friendlyError } from '../../lib/supabase';
 import {
   CORNERS,
   EMPTY_LETTER,
@@ -46,6 +49,8 @@ function Choice({ checked, onSelect, children, className = '', label }) {
 
 export default function Composer() {
   const arrangement = useMemo(() => loadDraft(), []);
+  const { user, configured } = useAuth();
+  const [saving, setSaving] = useState(false);
   const [letter, setLetter] = useState(() => loadLetterDraft() ?? EMPTY_LETTER);
   const [errors, setErrors] = useState({});
   const [triedSaving, setTriedSaving] = useState(false);
@@ -76,7 +81,7 @@ export default function Composer() {
     fields.current.message?.focus();
   };
 
-  const save = () => {
+  const save = async () => {
     setTriedSaving(true);
     const found = validateLetter(letter);
     setErrors(found);
@@ -92,6 +97,18 @@ export default function Composer() {
       message: letter.message.trim(),
       signature: letter.signature.trim(),
     };
+    if (user) {
+      setSaving(true);
+      try {
+        setSavedEntry(await saveToCloud(arrangement, clean));
+        notify('Bouquet and letter saved to your account.');
+      } catch (err) {
+        notify(`Couldn't save. ${friendlyError(err)}`);
+      } finally {
+        setSaving(false);
+      }
+      return;
+    }
     const entry = saveBouquet(arrangement, clean);
     if (!entry) {
       notify('This browser would not let us save. Check that storage is allowed for this site.');
@@ -324,16 +341,27 @@ export default function Composer() {
             <Link to="/create" className="btn btn--quiet">
               Back to the bouquet
             </Link>
-            <button type="submit" className="btn btn--primary">
-              Save bouquet and letter
+            <button type="submit" className="btn btn--primary" disabled={saving}>
+              {saving ? 'Saving…' : 'Save bouquet and letter'}
             </button>
           </div>
 
           {savedEntry && (
             <div className="composer__next" role="status">
               <p>
-                <strong>Saved.</strong> Sending it to {letter.recipient ? `@${letter.recipient}` : 'someone'} arrives in Phase 5, once
-                accounts are set up in Phase 4. You&rsquo;ll find it under <em>Saved</em> in the studio.
+                <strong>Saved{savedEntry.cloud ? ' to your account' : ' on this device'}.</strong> Sending it to{' '}
+                {letter.recipient ? `@${letter.recipient}` : 'someone'} arrives in Phase 5.{' '}
+                {savedEntry.cloud ? (
+                  <>
+                    You&rsquo;ll find it on your <Link to="/profile">profile</Link>.
+                  </>
+                ) : configured ? (
+                  <>
+                    <Link to="/signin?next=/create/letter">Sign in</Link> to keep it in your account.
+                  </>
+                ) : (
+                  <>You&rsquo;ll find it under <em>Saved</em> in the studio.</>
+                )}
               </p>
             </div>
           )}

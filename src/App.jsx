@@ -3,13 +3,16 @@ import { Routes, Route, useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import Layout from './components/layout/Layout.jsx';
 import Home from './pages/Home.jsx';
-import Garden from './pages/Garden.jsx';
 
-// The studio and the letter composer are only downloaded when someone opens them.
+// These pages are only downloaded when someone opens them, which keeps the
+// first visit to the homepage quick.
+const Garden = lazy(() => import('./pages/Garden.jsx'));
+const Profile = lazy(() => import('./pages/Profile.jsx'));
+const AuthPage = lazy(() => import('./pages/AuthPage.jsx'));
 const Create = lazy(() => import('./pages/Create.jsx'));
 const Write = lazy(() => import('./pages/Write.jsx'));
 import Inbox from './pages/Inbox.jsx';
-import Profile from './pages/Profile.jsx';
+import RequireAuth from './auth/RequireAuth.jsx';
 import NotFound from './pages/NotFound.jsx';
 
 export default function App() {
@@ -26,7 +29,16 @@ export default function App() {
           <Route path="/create" element={<Create />} />
           <Route path="/create/letter" element={<Write />} />
           <Route path="/inbox" element={<Inbox />} />
-          <Route path="/profile" element={<Profile />} />
+          <Route
+            path="/profile"
+            element={
+              <RequireAuth>
+                <Profile />
+              </RequireAuth>
+            }
+          />
+          <Route path="/signin" element={<AuthPage mode="signin" />} />
+          <Route path="/signup" element={<AuthPage mode="signup" />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
         </Suspense>
