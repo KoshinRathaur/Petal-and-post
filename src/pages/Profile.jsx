@@ -4,7 +4,7 @@ import Page from '../components/layout/Page.jsx';
 import BouquetScene from '../components/flowers/BouquetScene.jsx';
 import { useAuth } from '../auth/AuthProvider.jsx';
 import { friendlyError } from '../lib/supabase';
-import { deleteFromCloud, listMyBouquets, saveToCloud } from '../lib/cloudBouquets';
+import { deleteFromCloud, listMyBouquets, saveToCloud, shareUrl } from '../lib/cloudBouquets';
 import { deleteSaved, listSaved, saveDraft, saveLetterDraft } from '../components/studio/storage';
 import './Profile.css';
 
@@ -52,10 +52,22 @@ export default function Profile() {
     }
   };
 
-  const openInStudio = (b) => {
+  const [copiedId, setCopiedId] = useState(null);
+
+  const openIn = (b, path) => {
     saveDraft(b.arrangement);
     if (b.letter) saveLetterDraft(b.letter);
-    navigate('/create');
+    navigate(path);
+  };
+
+  const copyLink = async (b) => {
+    try {
+      await navigator.clipboard.writeText(shareUrl(b.shareToken));
+      setCopiedId(b.id);
+      setTimeout(() => setCopiedId(null), 2000);
+    } catch {
+      window.prompt('Copy this link:', shareUrl(b.shareToken));
+    }
   };
 
   const remove = async (b) => {
@@ -188,17 +200,30 @@ export default function Profile() {
                 <div className="profile__card-art">
                   <BouquetScene arrangement={b.arrangement} title={b.letter?.title || 'A bouquet'} />
                 </div>
+                <span className={`badge ${b.sent ? 'badge--sent' : ''}`}>
+                  {b.sent ? (b.recipientUsername ? `Sent to @${b.recipientUsername}` : 'Shared by link') : 'Draft'}
+                </span>
                 <h3>{b.letter?.title || 'Untitled bouquet'}</h3>
                 <p className="profile__muted profile__small">
-                  {new Date(b.savedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
-                  {b.letter?.recipient ? `, for @${b.letter.recipient}` : ''}
+                  {new Date(b.sentAt ?? b.savedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
                 </p>
                 <div className="profile__card-actions">
-                  <button className="chip" onClick={() => openInStudio(b)}>Open in studio</button>
-                  {!b.sent && (
-                    <button className="chip chip--danger" onClick={() => remove(b)}>
-                      Delete
-                    </button>
+                  {b.sent ? (
+                    <>
+                      <button className="chip" onClick={() => copyLink(b)}>{copiedId === b.id ? 'Copied' : 'Copy link'}</button>
+                      <Link className="chip" to={`/b/${b.shareToken}`}>View</Link>
+                      <button className="chip" onClick={() => openIn(b, '/create')}>Make a copy</button>
+                    </>
+                  ) : (
+                    <>
+                      <button className="chip" onClick={() => openIn(b, '/create')}>Open in studio</button>
+                      {b.letter?.title && b.letter?.message && (
+                        <button className="chip" onClick={() => openIn(b, '/create/send')}>Send</button>
+                      )}
+                      <button className="chip chip--danger" onClick={() => remove(b)}>
+                        Delete
+                      </button>
+                    </>
                   )}
                 </div>
               </li>

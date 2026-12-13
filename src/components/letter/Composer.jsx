@@ -9,10 +9,9 @@
 // so what you see is exactly what will be sent.
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
-import BouquetScene from '../flowers/BouquetScene.jsx';
+import { Link, useNavigate } from 'react-router-dom';
+import PreviewScene from './PreviewScene.jsx';
 import FlowerArt from '../flowers/FlowerArt.jsx';
-import LetterCard from './LetterCard.jsx';
 import Stamp from './Stamp.jsx';
 import Steps from '../studio/Steps.jsx';
 import { loadDraft, loadLetterDraft, saveBouquet, saveLetterDraft } from '../studio/storage.js';
@@ -59,6 +58,7 @@ function Choice({ checked, onSelect, children, className = '', label }) {
 export default function Composer() {
   const arrangement = useMemo(() => loadDraft(), []);
   const { user, configured } = useAuth();
+  const navigate = useNavigate();
   const [letter, setLetter] = useState(() => loadLetterDraft() ?? EMPTY_LETTER);
   const [part, setPart] = useState(0);
   const [errors, setErrors] = useState({});
@@ -124,6 +124,15 @@ export default function Composer() {
 
   const goTo = (i) => {
     if (i <= part || checkParts(i - 1)) setPart(i);
+  };
+
+  const goSend = () => {
+    if (!checkParts(PARTS.length - 1)) {
+      notify('Something needs fixing first. It’s highlighted in red.');
+      return;
+    }
+    saveLetterDraft(letter); // make sure the Send page sees the latest words
+    navigate('/create/send');
   };
 
   const save = async () => {
@@ -197,13 +206,7 @@ export default function Composer() {
         {/* ---------------- preview ---------------- */}
         <section className="composer__preview" aria-label="Preview" ref={previewRef}>
           <p className="composer__preview-label">Preview</p>
-          <div className="preview-scene">
-            <div className="preview-scene__bouquet">
-              <BouquetScene arrangement={arrangement} title="Your bouquet" />
-            </div>
-            <span className="preview-scene__tag">{letter.title.trim() || 'Your bouquet’s name'}</span>
-            <LetterCard letter={letter} className="preview-scene__letter" />
-          </div>
+          <PreviewScene arrangement={arrangement} letter={letter} />
         </section>
 
         {/* ---------------- the three steps ---------------- */}
@@ -231,7 +234,7 @@ export default function Composer() {
             noValidate
             onSubmit={(e) => {
               e.preventDefault();
-              if (isLast) save();
+              if (isLast) goSend();
               else goTo(part + 1);
             }}
           >
@@ -457,16 +460,22 @@ export default function Composer() {
                   Back
                 </button>
               )}
-              <button type="submit" className="btn btn--primary" disabled={saving}>
-                {isLast ? (saving ? 'Saving…' : 'Save bouquet and letter') : `Next: ${PARTS[part + 1].label.toLowerCase()}`}
-              </button>
+              <span className="composer__actions-end">
+                {isLast && (
+                  <button type="button" className="btn btn--ghost" onClick={save} disabled={saving}>
+                    {saving ? 'Saving…' : 'Save for later'}
+                  </button>
+                )}
+                <button type="submit" className="btn btn--primary">
+                  {isLast ? 'Next: send it' : `Next: ${PARTS[part + 1].label.toLowerCase()}`}
+                </button>
+              </span>
             </div>
 
             {savedEntry && (
               <div className="composer__next" role="status">
                 <p>
-                  <strong>Saved{savedEntry.cloud ? ' to your account' : ' on this device'}.</strong> Sending it to{' '}
-                  {letter.recipient ? `@${letter.recipient}` : 'someone'} arrives in Phase 5.{' '}
+                  <strong>Saved{savedEntry.cloud ? ' to your account' : ' on this device'}.</strong>{' '}
                   {savedEntry.cloud ? (
                     <>
                       You&rsquo;ll find it on your <Link to="/profile">profile</Link>.

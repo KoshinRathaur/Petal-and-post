@@ -17,7 +17,7 @@ export default function LetterCard({ letter, className = '' }) {
 
   return (
     <article
-      className={`letter letter--${paper.id} ${className}`}
+      className={`letter letter--${paper.id} ${letter.stamp !== 'none' ? 'letter--stamped' : ''} ${className}`}
       style={{
         '--letter-bg': paper.bg,
         '--letter-ink': paper.ink,

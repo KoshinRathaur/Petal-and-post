@@ -1,0 +1,222 @@
+.send {
+  padding-top: 2rem;
+}
+.send__head h1 {
+  margin-top: 1rem;
+  font-size: var(--step-3);
+  font-style: italic;
+}
+.send__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: start;
+  margin-top: 2rem;
+}
+.send__label {
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  margin-bottom: 0.5rem;
+}
+.send__edit {
+  margin-top: 0.8rem;
+}
+.send__form {
+  display: grid;
+  gap: 1.5rem;
+}
+
+/* two ways to send */
+.ways {
+  display: grid;
+  gap: 0.6rem;
+}
+.way {
+  display: grid;
+  gap: 0.2rem;
+  text-align: left;
+  padding: 1rem 1.1rem 1rem 3rem;
+  border-radius: 16px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  position: relative;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+.way::before {
+  content: '';
+  position: absolute;
+  left: 1.1rem;
+  top: 1.15rem;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink-soft);
+}
+.way[aria-checked='true'] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+}
+.way[aria-checked='true']::before {
+  border-color: var(--accent);
+  background: radial-gradient(circle, var(--accent) 0 5px, transparent 5.5px);
+}
+.way strong {
+  font-weight: 500;
+}
+.way span {
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+}
+
+/* people */
+.people {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+.person {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  width: 100%;
+  padding: 0.6rem 0.8rem;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.person:hover {
+  border-color: var(--accent);
+}
+.person strong {
+  display: block;
+  font-weight: 500;
+}
+.person__handle {
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+}
+.person__initial {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.1rem;
+}
+.person--chosen {
+  cursor: default;
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+}
+.person__change {
+  margin-left: auto;
+  min-height: 38px;
+}
+
+.send__actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+/* blocked states */
+.send--blocked {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1rem;
+}
+.send--blocked h1 {
+  font-size: var(--step-3);
+  font-style: italic;
+  margin-top: 1.5rem;
+}
+.send--blocked p {
+  color: var(--ink-soft);
+  max-width: 46ch;
+}
+.send__blocked-art {
+  width: 80px;
+  margin-top: 1.5rem;
+}
+.send__blocked-actions {
+  display: flex;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* after sending */
+.sent {
+  max-width: 640px;
+  margin: 2rem auto 0;
+  padding: clamp(2rem, 5vw, 3rem);
+  border-radius: 28px;
+  background: var(--stage);
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  color: var(--ink);
+}
+.sent h1 {
+  font-size: var(--step-3);
+  font-style: italic;
+}
+.sent__lede {
+  max-width: 46ch;
+}
+.sent__who {
+  font-size: 0.92rem;
+  color: var(--ink-soft);
+}
+.sent__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.8rem;
+  margin-top: 0.5rem;
+}
+.linkbox {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  width: 100%;
+}
+.linkbox input {
+  flex: 1 1 260px;
+  min-width: 0;
+  padding: 0.75rem 0.95rem;
+  border-radius: 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.92rem;
+}
+.linkbox__copy {
+  min-width: 120px;
+}
+
+@media (max-width: 960px) {
+  .send__grid {
+    grid-template-columns: 1fr;
+  }
+}

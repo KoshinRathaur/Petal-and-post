@@ -11,6 +11,8 @@ const Profile = lazy(() => import('./pages/Profile.jsx'));
 const AuthPage = lazy(() => import('./pages/AuthPage.jsx'));
 const Create = lazy(() => import('./pages/Create.jsx'));
 const Write = lazy(() => import('./pages/Write.jsx'));
+const Send = lazy(() => import('./pages/Send.jsx'));
+const Shared = lazy(() => import('./pages/Shared.jsx'));
 import Inbox from './pages/Inbox.jsx';
 import RequireAuth from './auth/RequireAuth.jsx';
 import NotFound from './pages/NotFound.jsx';
@@ -28,6 +30,8 @@ export default function App() {
           <Route path="/garden" element={<Garden />} />
           <Route path="/create" element={<Create />} />
           <Route path="/create/letter" element={<Write />} />
+          <Route path="/create/send" element={<Send />} />
+          <Route path="/b/:token" element={<Shared />} />
           <Route path="/inbox" element={<Inbox />} />
           <Route
             path="/profile"

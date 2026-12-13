@@ -2,7 +2,7 @@
 
 A little garden of messages: arrange a bouquet, tuck a letter inside, send it to someone.
 
-This repository is built in phases. **Phases 1 to 4 are done**: the homepage (with its scroll story), navigation, light and dark themes, the flower carousel, the Garden page, the bouquet studio at `/create`, the letter composer at `/create/letter`, and accounts (sign up, sign in, profile) backed by a Supabase database. The Inbox shows a placeholder until Phase 6.
+This repository is built in phases. **Phases 1 to 5 are done**: the homepage (with its scroll story), navigation, light and dark themes, the flower carousel, the Garden page, the bouquet studio at `/create`, the letter composer at `/create/letter`, accounts (sign up, sign in, profile) backed by a Supabase database, and sending: to another person, or as a private link anyone can open at `/b/…`. The Inbox shows a placeholder until Phase 6.
 
 **Doing Phase 4 for the first time?** Jump to [Phase 4 setup](#phase-4-setup-connect-supabase). Until you do it, the app still runs; bouquets just save in the browser.
 
@@ -52,6 +52,7 @@ petal-and-post/
 ├── public/                 files served as-is (favicon)
 ├── supabase/
 │   ├── migrations/0001_petal_and_post.sql   ★ the database: tables, security rules, sign-up trigger
+│   ├── migrations/0002_sending.sql          sending and private links (Phase 5)
 │   └── tests/permissions.test.mjs           optional: proves the security rules on a local copy
 └── src/
     ├── main.jsx            entry point: loads fonts + global CSS, starts React and the router
@@ -82,9 +83,10 @@ petal-and-post/
     │   ├── home/           homepage sections: Hero, FlowerOfTheDay, FlowerCarousel, Collections, ScrollStory
     │   ├── studio/         the bouquet studio: Studio, StudioCanvas, Palette, Inspector, TemplateStrip,
     │   │                   PreviewDialog, SavedDialog, Steps, useHistory (undo/redo), storage (saving)
-    │   ├── letter/         the letter composer: Composer, LetterCard (the letter itself), Stamp
+    │   ├── letter/         the letter composer: Composer, LetterCard (the letter itself), PreviewScene, Stamp
+    │   ├── send/           SendPage: choose a person or a private link, then send
     │   └── ui/             small reusable bits: WaxSeal, Postmark, FloatingPetals, ThemeToggle, Unfinished
-    └── pages/              one file per page: Home, Garden, Create, Write, Inbox, Profile, AuthPage, NotFound
+    └── pages/              one file per page: Home, Garden, Create, Write, Send, Shared (/b/…), Inbox, Profile, AuthPage, NotFound
 ```
 
 **Rule of thumb:** a *page* is something with its own URL; a *component* is a reusable piece of a page. Each component keeps its CSS in a file next to it.
@@ -258,7 +260,7 @@ npm install --no-save embedded-postgres@17.12.0-beta.19 pg
 node supabase/tests/permissions.test.mjs
 ```
 
-This starts a throwaway Postgres on your computer (not your real project), runs the SQL file, then acts as different people to prove who can see and change what. Expect `30 passed, 0 failed`.
+This starts a throwaway Postgres on your computer (not your real project), runs the SQL file, then acts as different people to prove who can see and change what. Expect `45 passed, 0 failed`.
 
 ### What the database looks like
 
@@ -271,6 +273,34 @@ This starts a throwaway Postgres on your computer (not your real project), runs 
 
 Some things the database itself enforces, whatever the website does: usernames are 3–20 lowercase letters, numbers or underscores, and can't be changed. A bouquet has 1–40 stems. Titles are up to 60 characters and messages up to 1000. Nobody can save a bouquet "as" someone else, and a sent bouquet can't be edited or deleted.
 
+## Phase 5 setup: switch on sending
+
+One more SQL file, run the same way as the first:
+
+1. Supabase → **SQL Editor** → **New query**.
+2. Paste all of `supabase/migrations/0002_sending.sql` and click **Run**. You should see *Success. No rows returned*.
+
+That's all. There are no new keys or settings.
+
+### How sending works
+
+1. **Arrange → Write → Send.** On the Send page you choose **To someone on Petal & Post** (search by username or name) or **As a private link**. You also choose whether to **show your name**.
+2. Pressing Send saves the bouquet to your account, then calls the database function `send_bouquet()`. That function checks, inside the database:
+   - the bouquet is yours and hasn't been sent already
+   - it has a name and a message
+   - the username exists and isn't you
+   - you haven't sent more than 50 today
+
+   Only then does it set the recipient and the sent time. The website itself is not allowed to change those columns (see the GRANTs in the first SQL file), so nobody can skip the checks.
+3. Every sent bouquet has a **private link** (`/b/` plus a long random code). Opening it calls `get_shared_bouquet()`, which returns only what's safe to show: no drafts, and no name or signature when you sent it anonymously. People don't need an account to open a link.
+4. Your **profile** marks each bouquet as *Draft*, *Sent to @someone* or *Shared by link*, with **Copy link** for sent ones.
+
+The person you send to will see it in their **Inbox** in Phase 6. Until then, send them the link too.
+
+### Try it with two accounts
+
+You need two accounts to send between. Either ask someone to sign up, or make a second one yourself with another email address. With a Gmail address you can use `yourname+test@gmail.com`; it arrives in the same inbox but counts as a new email. To be signed in as both at once, use a private (incognito) window for the second account.
+
 ## 7. The roadmap
 
 | Phase | What gets built |
@@ -279,7 +309,7 @@ Some things the database itself enforces, whatever the website does: usernames a
 | **2 ✓** | Bouquet studio: drag, rotate, resize, colours, wrapping, ribbon, undo/redo, templates; homepage scroll story |
 | **3 ✓** | Letter composer: paper, handwriting fonts, stamps, themes, live preview; light/dark themes |
 | **4 ✓** | Supabase: tables, Row Level Security, sign up / sign in / sign out, usernames, profile, saving to your account |
-| 5 | Sending: find a user, send, private share links, anonymous option |
+| **5 ✓** | Sending: find a user, send, private share links, anonymous option |
 | 6 | Inbox: envelopes, opening animation, unread badge |
 | 7 | Forever Garden, saved bouquets, notes, reply bouquets |
 | 8 | Scheduled delivery, shareable cards, accessibility pass, testing, final deploy |

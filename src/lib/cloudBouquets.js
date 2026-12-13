@@ -6,7 +6,10 @@
 import { supabase } from './supabase';
 import { cleanArrangement, cleanLetter } from '../components/studio/storage';
 
-const COLUMNS = 'id, title, flower_data, wrapping_data, letter_data, message, sender_signature, is_anonymous, created_at, sent_at';
+const COLUMNS =
+  'id, title, flower_data, wrapping_data, letter_data, message, sender_signature, is_anonymous, created_at, sent_at, share_token, ' +
+  // bouquets has two links to profiles (sender and recipient), so we name which one we mean
+  'recipient:profiles!bouquets_recipient_id_fkey(username)';
 
 export function toRow(arrangement, letter) {
   return {
@@ -43,7 +46,17 @@ export function fromRow(row) {
         anonymous: row.is_anonymous,
       })
     : null;
-  return { id: row.id, savedAt: row.created_at, arrangement, letter, sent: Boolean(row.sent_at), cloud: true };
+  return {
+    id: row.id,
+    savedAt: row.created_at,
+    arrangement,
+    letter,
+    sent: Boolean(row.sent_at),
+    sentAt: row.sent_at,
+    shareToken: row.share_token,
+    recipientUsername: row.recipient?.username ?? null,
+    cloud: true,
+  };
 }
 
 export async function saveToCloud(arrangement, letter = null) {
@@ -63,4 +76,43 @@ export async function listMyBouquets() {
 export async function deleteFromCloud(id) {
   const { error } = await supabase.from('bouquets').delete().eq('id', id);
   if (error) throw error;
+}
+
+/* ---------------- Phase 5: sending ---------------- */
+
+export const shareUrl = (token) => `${window.location.origin}/b/${token}`;
+
+// Look people up by username or name. Only signed-in people can search
+// (the database rules say so), and you never appear in your own results.
+export async function searchPeople(query, myId) {
+  const q = query.toLowerCase().replace(/[^a-z0-9_ ]/g, '').trim();
+  if (q.length < 2) return [];
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('id, username, display_name')
+    .or(`username.ilike."${q}%",display_name.ilike."%${q}%"`)
+    .neq('id', myId)
+    .order('username')
+    .limit(8);
+  if (error) throw error;
+  return data;
+}
+
+// Sending happens inside the database (see supabase/migrations/0002_sending.sql),
+// which checks the draft, the recipient and the daily limit before anything changes.
+export async function sendBouquet(bouquetId, username, anonymous) {
+  const { data, error } = await supabase.rpc('send_bouquet', {
+    p_bouquet: bouquetId,
+    p_recipient: username || null,
+    p_anonymous: anonymous,
+  });
+  if (error) throw error;
+  const row = data?.[0];
+  return { token: row.link_token, recipientUsername: row.recipient_username, sentOn: row.sent_on };
+}
+
+export async function getSharedBouquet(token) {
+  const { data, error } = await supabase.rpc('get_shared_bouquet', { p_token: token });
+  if (error) throw error;
+  return data?.[0] ?? null;
 }

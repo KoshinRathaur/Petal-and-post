@@ -58,6 +58,13 @@
   font-size: calc(var(--hand-size) * 1.05rem);
   line-height: var(--line-h);
 }
+/* leave room for the stamp so the first lines wrap around it */
+.letter--stamped .letter__body::before {
+  content: '';
+  float: right;
+  width: 56px;
+  height: 52px;
+}
 .letter__to {
   font-family: var(--font-display);
   font-style: italic;

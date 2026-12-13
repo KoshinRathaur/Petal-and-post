@@ -132,3 +132,26 @@
     margin-top: 0;
   }
 }
+
+.badge {
+  display: inline-block;
+  margin-top: 0.7rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  background: var(--surface-2);
+  color: var(--ink-soft);
+}
+.badge--sent {
+  background: color-mix(in srgb, var(--sage) 25%, var(--surface));
+  color: var(--ink);
+}
+.profile__card h3 {
+  margin-top: 0.35rem !important;
+}
+a.chip {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  color: var(--ink);
+}

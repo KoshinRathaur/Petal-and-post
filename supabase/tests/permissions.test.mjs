@@ -6,13 +6,15 @@
 //
 // It builds a tiny imitation of Supabase (the anon/authenticated roles and
 // auth.uid()), runs the migration, then acts as different people to prove who
-// can see and change what. Expect "30 passed, 0 failed".
+// can see and change what. Expect "0 failed" at the end.
 
 import EmbeddedPostgres from 'embedded-postgres';
 import pg from 'pg';
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 
-const db = new EmbeddedPostgres({ databaseDir: './.pgtest-data', user: 'postgres', password: 'pw', port: 5544, persistent: false });
+const db = new EmbeddedPostgres({ databaseDir: path.join(os.tmpdir(), `petal-pgtest-${Date.now()}`), user: 'postgres', password: 'pw', port: 5544, persistent: false });
 await db.initialise();
 await db.start();
 const c = new pg.Client({ host: 'localhost', port: 5544, user: 'postgres', password: 'pw', database: 'postgres' });
@@ -29,7 +31,9 @@ await c.query(`
   alter default privileges in schema public grant all on tables to anon, authenticated;
   alter default privileges in schema public grant execute on functions to anon, authenticated;
 `);
-await c.query(fs.readFileSync(new URL('../migrations/0001_petal_and_post.sql', import.meta.url), 'utf8'));
+for (const file of ['0001_petal_and_post.sql', '0002_sending.sql']) {
+  await c.query(fs.readFileSync(new URL(`../migrations/${file}`, import.meta.url), 'utf8'));
+}
 console.log('migration ran');
 
 let pass = 0, fail = 0;
@@ -93,6 +97,41 @@ r = await as(bob, `insert into public.saved_bouquets (bouquet_id, note) values (
 r = await as(carol, `insert into public.saved_bouquets (bouquet_id) values ($1)`, [draft]); ok("carol cannot save a bouquet that isn't hers", !!r.error, r.error);
 r = await as(carol, `select * from public.saved_bouquets`); ok("carol cannot see bob's garden", r.rows?.length === 0);
 r = await as(bob, `select * from public.bouquets`); ok('bob still cannot read the bouquet table directly (recipients get a safe view in Phase 6)', r.rows?.length === 0);
+
+
+// ---------------- Phase 5: sending ----------------
+const draftFor = async (who, extra = {}) => {
+  const r = await as(who, `insert into public.bouquets (title, message, sender_signature, flower_data, wrapping_data) values ($3, $4, $5, $1, $2) returning id, share_token`,
+    [flowers, wrap, extra.title ?? 'For you', 'message' in extra ? extra.message : 'Hello there', extra.signature ?? 'Alice']);
+  return r.rows?.[0];
+};
+let d = await draftFor(alice);
+r = await as(alice, `select * from public.send_bouquet($1, 'Bob', false)`, [d.id]);
+ok('alice can send a draft to bob (username is not case-sensitive)', r.rows?.[0]?.recipient_username === 'bob' && !!r.rows[0].link_token, r.error ?? '');
+const sentToBob = d;
+r = await as(alice, `select * from public.send_bouquet($1, 'bob', false)`, [d.id]); ok('the same bouquet cannot be sent twice', /already been sent/.test(r.error ?? ''), r.error);
+d = await draftFor(alice);
+r = await as(bob, `select * from public.send_bouquet($1, 'carol', false)`, [d.id]); ok("bob cannot send alice's draft", /could not be found/.test(r.error ?? ''), r.error);
+r = await as(alice, `select * from public.send_bouquet($1, 'nobody_here', false)`, [d.id]); ok('sending to an unknown username explains why', /Nobody has the username @nobody_here/.test(r.error ?? ''), r.error);
+r = await as(alice, `select * from public.send_bouquet($1, 'alice_1', false)`, [d.id]); ok('alice cannot send to herself', /yourself/.test(r.error ?? ''), r.error);
+const noMsg = await draftFor(alice, { message: null });
+r = await as(alice, `select * from public.send_bouquet($1, 'bob', false)`, [noMsg.id]); ok('a bouquet without a message cannot be sent', /write a message/.test(r.error ?? ''), r.error);
+r = await as(null, `select * from public.send_bouquet($1, 'bob', false)`, [d.id]); ok('visitors cannot send', !!r.error, r.error);
+
+r = await as(alice, `select * from public.send_bouquet($1, null, true)`, [d.id]);
+ok('alice can send anonymously as a link only', r.rows?.[0]?.recipient_username === null && !!r.rows[0].link_token, r.error ?? '');
+const anonToken = r.rows?.[0]?.link_token;
+r = await as(null, `select * from public.get_shared_bouquet($1)`, [anonToken]);
+ok('a visitor with the link can open it', r.rows?.length === 1 && r.rows[0].title === 'For you', r.error ?? '');
+ok('the link hides an anonymous sender (no name, no signature)', r.rows?.[0]?.sender_name === null && r.rows?.[0]?.signature === null);
+r = await as(null, `select * from public.get_shared_bouquet($1)`, [sentToBob.share_token]);
+ok('a named bouquet shows who sent it', r.rows?.[0]?.sender_name === 'Alice R' && r.rows[0].signature === 'Alice', JSON.stringify(r.rows?.[0]?.sender_name));
+const stillDraft = await draftFor(alice);
+r = await as(null, `select * from public.get_shared_bouquet($1)`, [stillDraft.share_token]); ok('a draft cannot be opened by link', r.rows?.length === 0);
+r = await as(null, `select * from public.get_shared_bouquet(gen_random_uuid())`); ok('a made-up link finds nothing', r.rows?.length === 0);
+r = await as(alice, `select b.id, p.username from public.bouquets b join public.profiles p on p.id = b.recipient_id where b.id = $1`, [sentToBob.id]);
+ok('alice can see who she sent it to', r.rows?.[0]?.username === 'bob', r.error ?? '');
+r = await as(bob, `insert into public.saved_bouquets (bouquet_id) values ($1) returning id`, [sentToBob.id]); ok('bob can keep the bouquet alice sent him', r.rows?.length === 1, r.error ?? '');
 
 console.log(`\n${pass} passed, ${fail} failed`);
 await c.end(); await db.stop();

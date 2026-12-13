@@ -154,3 +154,10 @@
   color: var(--ink);
   font-size: 0.95rem;
 }
+
+/* a switch inside a field shouldn't pick up the field-label style */
+.field > label.toggle {
+  display: inline-flex;
+  font-weight: 400;
+  margin-bottom: 0;
+}

@@ -15,9 +15,9 @@ export default function Steps() {
         </NavLink>
       </li>
       <li>
-        <span className="steps__link is-later" title="Sending arrives in Phase 5">
+        <NavLink to="/create/send" className="steps__link">
           <span className="steps__num">3</span> Send
-        </span>
+        </NavLink>
       </li>
     </ol>
   );
