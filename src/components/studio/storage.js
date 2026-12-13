@@ -63,6 +63,7 @@ export function cleanLetter(raw) {
     theme: pick('theme'),
     paper: pick('paper'),
     font: pick('font'),
+    signFont: pick('signFont'),
     stamp: pick('stamp'),
     seal: pick('seal'),
     corners: pick('corners'),

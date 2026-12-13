@@ -10,6 +10,7 @@ import './LetterCard.css';
 export default function LetterCard({ letter, className = '' }) {
   const paper = getLetterPaper(letter.paper);
   const hand = getHandwriting(letter.font);
+  const signHand = letter.signFont && letter.signFont !== 'same' ? getHandwriting(letter.signFont) : null;
   const seal = getSeal(letter.seal);
   const corners = getCorners(letter.corners);
   const message = letter.message.trim();
@@ -24,6 +25,7 @@ export default function LetterCard({ letter, className = '' }) {
         '--letter-accent': paper.accent,
         '--hand': hand.family,
         '--hand-size': hand.size,
+        '--hand-style': hand.italic ? 'italic' : 'normal',
       }}
     >
       {corners.flower && (
@@ -39,7 +41,18 @@ export default function LetterCard({ letter, className = '' }) {
         <p className={`letter__message ${message ? '' : 'is-placeholder'}`}>
           {message || getTheme(letter.theme).starters[0]}
         </p>
-        {signOff && <p className="letter__sign">{letter.anonymous ? signOff : `with love, ${signOff}`}</p>}
+        {signOff && (
+          <p
+            className="letter__sign"
+            style={
+              signHand
+                ? { fontFamily: signHand.family, fontSize: `calc(${signHand.size} * 1.05rem)`, fontStyle: signHand.italic ? 'italic' : 'normal' }
+                : undefined
+            }
+          >
+            {letter.anonymous ? signOff : `with love, ${signOff}`}
+          </p>
+        )}
       </div>
 
       <div className="letter__seal">

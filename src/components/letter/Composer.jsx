@@ -26,8 +26,12 @@ import {
   LIMITS,
   SEALS,
   STAMPS,
-  THEMES,
+  THEME_GROUPS,
+  getHandwriting,
+  getLetterPaper,
+  getStamp,
   getTheme,
+  themesIn,
   validateLetter,
 } from '../../data/letters';
 import './Composer.css';
@@ -260,18 +264,26 @@ export default function Composer() {
                 <fieldset className="field">
                   <legend>What&rsquo;s the occasion?</legend>
                   <p className="field__hint field__hint--top">We&rsquo;ll suggest a few first lines to match. You can change everything.</p>
-                  <div className="choices choices--wrap" role="radiogroup" aria-label="Occasion">
-                    {THEMES.map((t) => (
-                      <Choice
-                        key={t.id}
-                        checked={letter.theme === t.id}
-                        onSelect={() => set(t.anonymous ? { theme: t.id, anonymous: true } : { theme: t.id })}
-                        className="choice--pill"
-                      >
-                        {t.label}
-                      </Choice>
-                    ))}
-                  </div>
+                  {THEME_GROUPS.map((g) => (
+                    <div key={g.id} className={`occasions occasions--${g.id}`}>
+                      <p className="occasions__label">{g.label}</p>
+                      <div className="choices choices--wrap" role="radiogroup" aria-label={`${g.label} occasions`}>
+                        {themesIn(g.id).map((t) => (
+                          <Choice
+                            key={t.id}
+                            checked={letter.theme === t.id}
+                            onSelect={() => set(t.anonymous ? { theme: t.id, anonymous: true } : { theme: t.id })}
+                            className={`choice--pill ${g.id === 'romantic' ? 'choice--romantic' : ''}`}
+                          >
+                            {t.label}
+                          </Choice>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                  {theme.look && (
+                    <p className="field__hint occasions__tip">There&rsquo;s a matching look for {theme.label.toLowerCase()} in step 3.</p>
+                  )}
                 </fieldset>
 
                 <div className="field">
@@ -372,6 +384,21 @@ export default function Composer() {
                   Everything here is optional, and it already looks lovely as it is. Each change shows in the preview straight away.
                 </p>
 
+                {theme.look && (
+                  <div className="look">
+                    <div>
+                      <p className="look__title">Suggested look for {theme.label.toLowerCase()}</p>
+                      <p className="look__parts">
+                        {getLetterPaper(theme.look.paper).name} paper, {getHandwriting(theme.look.font).name.toLowerCase()} handwriting,{' '}
+                        {getStamp(theme.look.stamp).name.toLowerCase()} stamp
+                      </p>
+                    </div>
+                    <button type="button" className="btn btn--ghost" onClick={() => set(theme.look)}>
+                      Use this look
+                    </button>
+                  </div>
+                )}
+
                 <fieldset className="field">
                   <legend>Letter paper</legend>
                   <div className="choices" role="radiogroup" aria-label="Letter paper">
@@ -388,15 +415,26 @@ export default function Composer() {
 
                 <fieldset className="field">
                   <legend>Handwriting</legend>
-                  <div className="choices choices--wrap" role="radiogroup" aria-label="Handwriting">
+                  <div className="choices choices--hands" role="radiogroup" aria-label="Handwriting for the letter">
                     {HANDWRITING.map((h) => (
                       <Choice key={h.id} checked={letter.font === h.id} onSelect={() => set({ font: h.id })} className="choice--hand" label={h.name}>
-                        <span className="choice__sample" style={{ fontFamily: h.family, fontSize: `${h.size * 1.1}rem` }}>
-                          Dear you
+                        <span className="choice__sample" style={{ fontFamily: h.family, fontSize: `${h.size * 1.1}rem`, fontStyle: h.italic ? 'italic' : 'normal' }}>
+                          {h.id === 'kalam' ? 'प्रिय you' : 'Dear you'}
                         </span>
                         <span className="choice__name">{h.name}</span>
                       </Choice>
                     ))}
+                  </div>
+                  <div className="signfont">
+                    <label htmlFor="letter-signfont">Sign your name in</label>
+                    <select id="letter-signfont" value={letter.signFont ?? 'same'} onChange={(e) => set({ signFont: e.target.value })}>
+                      <option value="same">The same handwriting</option>
+                      {HANDWRITING.filter((h) => h.id !== letter.font).map((h) => (
+                        <option key={h.id} value={h.id}>
+                          {h.name}
+                        </option>
+                      ))}
+                    </select>
                   </div>
                 </fieldset>
 

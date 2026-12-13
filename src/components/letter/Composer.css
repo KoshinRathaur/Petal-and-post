@@ -355,3 +355,77 @@
   flex-wrap: wrap;
   gap: 0.6rem;
 }
+
+/* occasions in two groups */
+.occasions + .occasions {
+  margin-top: 0.9rem;
+}
+.occasions__label {
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+  margin-bottom: 0.4rem;
+}
+.occasions--romantic .occasions__label {
+  color: var(--rose);
+}
+.choice--romantic {
+  border-color: color-mix(in srgb, var(--rose) 45%, var(--line));
+}
+.choice--romantic[aria-checked='true'] {
+  background: linear-gradient(135deg, #e0607a, #c9345c);
+  border-color: transparent;
+  color: #fff;
+}
+.occasions__tip {
+  margin-top: 0.7rem;
+  color: var(--rose);
+}
+
+/* suggested look */
+.look {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.8rem 1.2rem;
+  padding: 0.9rem 1rem;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--rose) 12%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--rose) 40%, transparent);
+}
+.look__title {
+  font-weight: 500;
+}
+.look__parts {
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+}
+
+/* handwriting grid */
+.choices--hands {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+}
+.choices--hands .choice--hand {
+  min-width: 0;
+}
+.signfont {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem 0.9rem;
+  margin-top: 0.9rem;
+}
+.signfont label {
+  font-size: 0.92rem;
+}
+.signfont select {
+  min-height: 42px;
+  padding: 0.4rem 2rem 0.4rem 0.8rem;
+  border-radius: 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.95rem;
+}

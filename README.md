@@ -125,13 +125,15 @@ Studio controls: tap a flower to drop it into the bouquet, or drag it from the l
 
 ### How the letter works
 
-The composer is split into three short steps: **Who it's for** (occasion, their username, a name for the bouquet), **Your message** (the letter and how you sign it), and **Decorate** (optional paper, handwriting, stamp, seal and pressed flowers). Pressing Next checks that step before moving on. All three steps edit one `letter` object, and the preview draws that same object:
+The composer is split into three short steps: **Who it's for** (the occasion, from an *Everyday* group and a *Romantic* group, plus their username and a name for the bouquet), **Your message** (the letter and how you sign it), and **Decorate** (optional paper, ten handwriting styles, a separate handwriting for your signature, stamp, seal and pressed flowers). Romantic occasions come with a suggested look you can apply in one click. The *Hindi & English* handwriting (Kalam) also writes Devanagari.
+
+To add an occasion, add an entry to `THEMES` in `src/data/letters.js`. To add a handwriting, install its `@fontsource` package, import it in `src/main.jsx`, and add it to `HANDWRITING`. Pressing Next checks that step before moving on. All three steps edit one `letter` object, and the preview draws that same object:
 
 ```js
 {
   theme: 'birthday', title: 'For Asha, on her birthday', recipient: 'asha_k',
   message: 'Happy birthday! …', signature: 'Meera', anonymous: false,
-  paper: 'blush', font: 'caveat', stamp: 'butterfly', seal: 'crimson', corners: 'daisy'
+  paper: 'blush', font: 'caveat', signFont: 'same', stamp: 'butterfly', seal: 'crimson', corners: 'daisy'
 }
 ```
 

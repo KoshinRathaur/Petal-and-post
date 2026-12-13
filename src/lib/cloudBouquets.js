@@ -21,6 +21,7 @@ export function toRow(arrangement, letter) {
           theme: letter.theme,
           paper: letter.paper,
           font: letter.font,
+          signFont: letter.signFont,
           stamp: letter.stamp,
           seal: letter.seal,
           corners: letter.corners,

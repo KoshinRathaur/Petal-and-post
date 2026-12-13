@@ -90,6 +90,38 @@ export const TEMPLATES = [
       { type: 'eucalyptus', variant: 'silver' },
     ],
   },
+  {
+    id: 'confession',
+    title: 'For a love confession',
+    blurb: 'Crimson roses say it plainly. Pink tulips and baby’s breath soften it.',
+    paper: 'blush',
+    ribbon: { style: 'tails', color: 'crimson' },
+    stems: [
+      { type: 'babysbreath', variant: 'white' },
+      { type: 'rose', variant: 'crimson' },
+      { type: 'tulip', variant: 'pink' },
+      { type: 'rose', variant: 'crimson' },
+      { type: 'carnation', variant: 'red' },
+      { type: 'babysbreath', variant: 'white' },
+    ],
+    extras: [{ type: 'butterfly', variant: 'rose', x: 160, y: 140, rotation: -12, scale: 1 }],
+  },
+  {
+    id: 'proposal',
+    title: 'For a proposal',
+    blurb: 'Ivory roses, blush peonies and a spray of pearls.',
+    paper: 'ink',
+    ribbon: { style: 'bow', color: 'gold' },
+    stems: [
+      { type: 'eucalyptus', variant: 'silver' },
+      { type: 'peony', variant: 'blush' },
+      { type: 'rose', variant: 'ivory' },
+      { type: 'pearls', variant: 'white' },
+      { type: 'peony', variant: 'blush' },
+      { type: 'lily', variant: 'white' },
+      { type: 'babysbreath', variant: 'white' },
+    ],
+  },
 ];
 
 export const COLLECTIONS = TEMPLATES.slice(0, 4);

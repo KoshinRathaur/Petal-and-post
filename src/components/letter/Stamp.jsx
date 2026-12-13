@@ -30,6 +30,15 @@ export default function Stamp({ stamp, className }) {
           <svg x="12" y="10" width="56" height="62" viewBox={s.flower === 'butterfly' ? '14 20 92 84' : '0 0 120 130'}>
             <FlowerGlyph type={s.flower} variant={s.variant} />
           </svg>
+        ) : s.id === 'ring' ? (
+          <g>
+            <ellipse cx="40" cy="50" rx="17" ry="15" fill="none" stroke="#D9A520" strokeWidth="5" />
+            <ellipse cx="40" cy="50" rx="17" ry="15" fill="none" stroke="#F7E2A6" strokeWidth="1.2" transform="translate(-1 -1)" />
+            <path d="M33 34 L40 24 L47 34 L40 40 Z" fill="#DCEBFA" stroke="#8FB2E3" strokeWidth="1" />
+            <path d="M33 34 L47 34 M40 24 L40 40" stroke="#B4CEF8" strokeWidth="0.8" />
+            <circle cx="52" cy="24" r="1.4" fill="#fff" />
+            <circle cx="27" cy="28" r="1" fill="#fff" />
+          </g>
         ) : (
           <path d="M40 66 C 22 52 16 42 16 34 a12 12 0 0 1 24 -4 a12 12 0 0 1 24 4 c0 8 -6 18 -24 32Z" fill="#D9365A" />
         )}
