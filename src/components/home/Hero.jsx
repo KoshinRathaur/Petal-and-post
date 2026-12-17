@@ -17,7 +17,8 @@ const HERO_STEMS = [
   { type: 'cherry', variant: 'pale' },
 ];
 
-export default function Hero() {
+// `play` holds the entrance back while the intro is covering the page.
+export default function Hero({ play = true }) {
   const reduce = useReducedMotion();
   const heroRef = useRef(null);
 
@@ -34,8 +35,8 @@ export default function Hero() {
       ? {}
       : {
           initial: { opacity: 0, y: 18 },
-          animate: { opacity: 1, y: 0 },
-          transition: { delay, duration: 0.8, ease: [0.22, 1, 0.36, 1] },
+          animate: play ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 },
+          transition: { delay: play ? delay : 0, duration: 0.8, ease: [0.22, 1, 0.36, 1] },
         };
 
   return (
@@ -66,6 +67,7 @@ export default function Hero() {
         <motion.div className="hero__art" style={reduce ? { rotate: 2 } : { y: artY, rotate: artRotate }}>
           <div className="stamp">
             <div className="stamp__inner">
+              {play ? (
               <Bouquet
                 stems={HERO_STEMS}
                 paper="airmail"
@@ -75,6 +77,9 @@ export default function Hero() {
                 className="hero__bouquet"
                 title="A wrapped bouquet of eucalyptus, lavender, roses, hydrangea, tulips, peony, forget-me-nots and cherry blossom"
               />
+              ) : (
+                <div className="hero__bouquet hero__bouquet--waiting" />
+              )}
               <span className="stamp__value">with love</span>
             </div>
           </div>

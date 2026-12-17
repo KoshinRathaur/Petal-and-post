@@ -1,0 +1,168 @@
+.intro {
+  --bark: #5b3a36;
+  --ground: rgba(91, 58, 54, 0.14);
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  overflow: hidden;
+  transition: opacity 1s ease;
+}
+[data-theme='dark'] .intro {
+  --bark: #24161a;
+  --ground: rgba(0, 0, 0, 0.35);
+}
+
+.intro__sky {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle 220px at 76% 16%, rgba(255, 236, 200, 0.9), transparent 70%),
+    linear-gradient(180deg, #dfe6fb 0%, #f6e8f1 55%, #fde7ec 100%);
+}
+[data-theme='dark'] .intro__sky {
+  background:
+    radial-gradient(circle, rgba(255, 255, 255, 0.6) 0 0.8px, transparent 1.3px) 13px 21px / 97px 89px,
+    radial-gradient(circle 46px at 78% 14%, rgba(247, 240, 206, 0.95) 0 60%, transparent 62%),
+    radial-gradient(circle 150px at 78% 14%, rgba(247, 240, 206, 0.28), transparent 75%),
+    linear-gradient(180deg, #0f2a33 0%, #132f35 55%, #1a2a2c 100%);
+}
+
+.intro__tree {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  /* the box keeps the drawing's 5:4 shape, so every layer lines up */
+  width: min(max(110vw, 760px), 120vh);
+  aspect-ratio: 5 / 4;
+  translate: -50% 0;
+}
+.tree__sheet {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* each limb and bough rocks gently around where it joins the tree */
+.tree__layer {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+  animation-name: branch-sway;
+  animation-iteration-count: infinite;
+  animation-timing-function: ease-in-out;
+  animation-direction: alternate;
+}
+@keyframes branch-sway {
+  from {
+    transform: rotate(calc(var(--amp) * -1));
+  }
+  to {
+    transform: rotate(var(--amp));
+  }
+}
+/* blossoms open from the trunk outwards */
+.tree__bloom {
+  transform-box: view-box;
+  animation: bloom 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes bloom {
+  from {
+    transform: scale(0);
+    opacity: 0;
+  }
+}
+
+.intro__petals {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.intro__title {
+  position: absolute;
+  inset: 0;
+  z-index: 2; /* above the falling petals */
+  /* a soft halo of the wash colour, so passing petals never swallow the name */
+  background: radial-gradient(ellipse min(380px, 52vw) min(170px, 22vw) at 50% 50%, rgba(247, 190, 205, 0.92), rgba(247, 190, 205, 0.6) 55%, transparent 100%);
+  display: grid;
+  place-content: center;
+  text-align: center;
+  gap: 0.6rem;
+  opacity: 0;
+  transform: scale(0.96);
+  transition:
+    opacity 0.8s ease,
+    transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.intro__name {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(3.2rem, 2rem + 6vw, 7rem);
+  color: #6b2140;
+  line-height: 1;
+  text-shadow: 0 0 28px rgba(255, 240, 244, 0.9);
+}
+.intro__line {
+  font-family: var(--font-hand);
+  font-size: clamp(1.3rem, 1rem + 1vw, 1.9rem);
+  color: #8a2f52;
+}
+/* at night the petals settle on a deep rose dusk, so the name turns pale */
+:root[data-theme='dark'] .intro__title {
+  background: radial-gradient(ellipse min(380px, 52vw) min(170px, 22vw) at 50% 50%, rgba(122, 46, 74, 0.94), rgba(122, 46, 74, 0.65) 55%, transparent 100%);
+}
+:root[data-theme='dark'] .intro__name {
+  color: #ffe4ec;
+  text-shadow: 0 0 28px rgba(90, 24, 48, 0.95);
+}
+:root[data-theme='dark'] .intro__line {
+  color: #f7b5c6;
+}
+.intro--full .intro__title {
+  opacity: 1;
+  transform: scale(1);
+}
+.intro--reveal .intro__title {
+  opacity: 0;
+  transform: scale(1.04);
+}
+
+/* the reveal: sky and tree fade out first, petals blow away on the canvas */
+.intro--full .intro__sky,
+.intro--full .intro__tree,
+.intro--reveal .intro__sky,
+.intro--reveal .intro__tree {
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.intro--reveal {
+  pointer-events: none;
+}
+
+.intro__skip {
+  position: absolute;
+  right: 1.2rem;
+  bottom: 1.2rem;
+  z-index: 2;
+  min-height: 42px;
+  padding: 0.4rem 1.1rem;
+  border-radius: 999px;
+  border: 1px solid rgba(107, 33, 64, 0.35);
+  background: rgba(255, 255, 255, 0.7);
+  color: #6b2140;
+  font: inherit;
+  font-size: 0.92rem;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+}
+.intro__skip:hover {
+  background: #fff;
+}
+.intro--reveal .intro__skip {
+  opacity: 0;
+}

@@ -119,3 +119,8 @@
     width: 55%;
   }
 }
+
+/* keeps the stamp its full size while the bouquet waits for the intro */
+.hero__bouquet--waiting {
+  aspect-ratio: 600 / 720;
+}

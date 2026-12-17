@@ -14,6 +14,7 @@ export default function Footer() {
             <Link to="/garden">The Garden</Link>
             <Link to="/create">Create a bouquet</Link>
             <Link to="/inbox">Inbox</Link>
+            <Link to="/?intro=1">Watch the intro again</Link>
           </nav>
           <span className="footer__note">Arranged by hand, {new Date().getFullYear()}</span>
         </div>
