@@ -2,7 +2,7 @@
 // It never touches your real Supabase project.
 //
 //   npm install --no-save embedded-postgres@17.12.0-beta.19 pg
-//   node supabase/tests/permissions.test.mjs
+//   npm run test:db        (or: node supabase/tests/permissions.test.mjs)
 //
 // It builds a tiny imitation of Supabase (the anon/authenticated roles and
 // auth.uid()), runs the migration, then acts as different people to prove who

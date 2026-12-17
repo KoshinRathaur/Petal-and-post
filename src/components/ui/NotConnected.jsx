@@ -10,7 +10,7 @@ export default function NotConnected() {
       <h1>Accounts aren&rsquo;t switched on yet</h1>
       <p>
         This copy of Petal &amp; Post isn&rsquo;t connected to a Supabase project. Add your project URL and publishable key to{' '}
-        <code>.env.local</code> (see &ldquo;Phase 4 setup&rdquo; in the README), then restart <code>npm run dev</code>.
+        <code>.env.local</code> (see &ldquo;Phase 4 setup&rdquo; in docs/GUIDE.md), then restart <code>npm run dev</code>.
       </p>
       <p>Everything else still works, and bouquets save on this device in the meantime.</p>
     </Page>
