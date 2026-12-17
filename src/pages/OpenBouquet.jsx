@@ -88,7 +88,12 @@ export default function OpenBouquet() {
   const reply = () => {
     // Start a fresh bouquet with the letter already addressed back to them.
     saveDraft(EMPTY_ARRANGEMENT);
-    saveLetterDraft({ ...EMPTY_LETTER, recipient: item.fromUsername, title: `For ${item.from.replace(/^@/, '')}` });
+    saveLetterDraft({
+      ...EMPTY_LETTER,
+      recipient: item.fromUsername,
+      title: `For ${item.from.replace(/^@/, '')}`,
+      replyTo: item.letter.title,
+    });
     navigate('/create');
   };
 
@@ -115,6 +120,7 @@ export default function OpenBouquet() {
           {fromLine}, {longDate(item.sentOn)}
         </p>
         <h1>{item.letter.title}</h1>
+        {item.letter.replyTo && <p className="reply-to">In reply to &ldquo;{item.letter.replyTo}&rdquo;</p>}
       </header>
 
       <AnimatePresence mode="wait">
@@ -177,6 +183,11 @@ export default function OpenBouquet() {
               <button className={`btn ${kept ? 'btn--ghost' : 'btn--primary'}`} onClick={toggleKeep} disabled={keeping} aria-pressed={kept}>
                 {keeping ? 'One moment…' : kept ? 'Kept in your garden ✓' : 'Keep in my garden'}
               </button>
+              {kept && (
+                <Link to={`/garden/mine/${item.id}`} className="btn btn--quiet">
+                  Add a note in your garden
+                </Link>
+              )}
               {item.fromUsername ? (
                 <button className="btn btn--ghost" onClick={reply}>
                   Send a bouquet back

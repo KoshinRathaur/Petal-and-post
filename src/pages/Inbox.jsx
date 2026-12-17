@@ -122,6 +122,7 @@ export default function Inbox() {
                   {!b.opened && <span className="mail__new">New</span>}
                   {b.kept && <span className="mail__kept">Kept</span>}
                   <h2 className="mail__title">{b.letter.title}</h2>
+                  {b.letter.replyTo && <p className="reply-to reply-to--small">In reply to &ldquo;{b.letter.replyTo}&rdquo;</p>}
                   <p className="mail__from">
                     {b.from ? `From ${b.from}` : 'From someone who thinks of you'}, {shortDate(b.sentOn)}
                   </p>

@@ -261,6 +261,14 @@ export default function Composer() {
             {/* ---------- 1. who it's for ---------- */}
             {current.id === 'who' && (
               <>
+                {letter.replyTo && (
+                  <p className="replying">
+                    You&rsquo;re replying to &ldquo;{letter.replyTo}&rdquo;.{' '}
+                    <button type="button" className="btn btn--quiet" onClick={() => set({ replyTo: '' })}>
+                      Make it a new bouquet instead
+                    </button>
+                  </p>
+                )}
                 <fieldset className="field">
                   <legend>What&rsquo;s the occasion?</legend>
                   <p className="field__hint field__hint--top">We&rsquo;ll suggest a few first lines to match. You can change everything.</p>

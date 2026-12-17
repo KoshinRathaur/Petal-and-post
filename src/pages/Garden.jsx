@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Page from '../components/layout/Page.jsx';
 import FlowerArt from '../components/flowers/FlowerArt.jsx';
+import GardenTabs from '../components/garden/GardenTabs.jsx';
 import { FLOWERS } from '../data/flowers';
 import './Garden.css';
 
@@ -51,8 +52,9 @@ export default function Garden() {
 
   return (
     <Page className="container garden">
+      <GardenTabs />
       <header className="garden__head">
-        <h1>The Garden</h1>
+        <h1>Flowers and meanings</h1>
         <p>
           Twelve flowers, each with something to say. Read what they mean, try their colours, then take
           your favourites to the <Link to="/create">studio</Link>.

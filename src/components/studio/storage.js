@@ -72,6 +72,7 @@ export function cleanLetter(raw) {
     message: text(raw.message, LIMITS.message),
     signature: text(raw.signature, LIMITS.signature),
     anonymous: raw.anonymous === true,
+    replyTo: text(raw.replyTo, 80), // the name of the bouquet this one answers, if any
   };
 }
 

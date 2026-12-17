@@ -26,6 +26,7 @@ export function toRow(arrangement, letter) {
           seal: letter.seal,
           corners: letter.corners,
           recipient: letter.recipient || null, // who it's meant for; the real link is made when sending (Phase 5)
+          replyTo: letter.replyTo || null, // the name of the bouquet this one answers
         }
       : null,
     message: letter?.message?.trim() || null,
@@ -41,6 +42,7 @@ export function fromRow(row) {
     ? cleanLetter({
         ...(row.letter_data ?? {}),
         recipient: row.letter_data?.recipient ?? '',
+        replyTo: row.letter_data?.replyTo ?? '',
         title: row.title ?? '',
         message: row.message ?? '',
         signature: row.sender_signature ?? '',

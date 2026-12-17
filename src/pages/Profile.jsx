@@ -133,6 +133,14 @@ export default function Profile() {
         </button>
       </header>
 
+      <Link to="/garden/mine" className="profile__garden">
+        <span>
+          <strong>My Forever Garden</strong>
+          <span className="profile__muted">Every bouquet you&rsquo;ve received and sent, with your notes.</span>
+        </span>
+        <span className="btn btn--primary">Visit</span>
+      </Link>
+
       <section className="profile__panel" aria-labelledby="details-title">
         <h2 id="details-title">Your details</h2>
         <form className="profile__form" onSubmit={saveName}>

@@ -1,0 +1,165 @@
+.mygarden {
+  padding-top: clamp(2rem, 6vw, 4rem);
+}
+.mygarden__head h1 {
+  font-size: var(--step-4);
+  font-style: italic;
+  font-variation-settings: 'opsz' 96;
+}
+.mygarden__count {
+  margin-top: 0.4rem;
+  color: var(--ink-soft);
+}
+.mygarden__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block: 2rem 2.2rem;
+}
+.mygarden__muted {
+  color: var(--ink-soft);
+  padding: 2rem 0;
+}
+.mygarden__empty {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  text-align: center;
+  padding: 3rem 1rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-l);
+  margin-top: 2rem;
+}
+.mygarden__empty p {
+  color: var(--ink-soft);
+  max-width: 46ch;
+}
+.mygarden__empty-art {
+  width: 70px;
+}
+
+.plots {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 2.4rem 1.6rem;
+}
+.plot-card {
+  display: block;
+  text-decoration: none;
+  color: var(--ink);
+}
+.plot-card__frame {
+  position: relative;
+  aspect-ratio: 5 / 6;
+  border-radius: 999px 999px 20px 20px;
+  overflow: hidden;
+  background:
+    radial-gradient(70% 55% at 50% 55%, color-mix(in srgb, var(--tint) var(--tint-glow), transparent), transparent 80%),
+    color-mix(in srgb, var(--tint) calc(var(--tint-fill) + 20%), var(--surface));
+  display: grid;
+  place-items: end center;
+  padding: 1rem 0.5rem 0;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.plot-card__frame > svg {
+  width: 100%;
+  height: auto;
+  transition: transform 0.6s var(--ease);
+}
+.plot-card:hover .plot-card__frame > svg {
+  transform: translateY(-6px);
+}
+.plot-card__title {
+  margin-top: 0.9rem;
+  font-size: var(--step-1);
+  font-style: italic;
+}
+.plot-card__who {
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  margin-top: 0.15rem;
+}
+.plot-card__note {
+  margin-top: 0.5rem;
+  font-family: var(--font-hand);
+  font-size: 1.05rem;
+  color: var(--rose);
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.plot-card__kind {
+  position: absolute;
+  left: 50%;
+  top: 0.9rem;
+  translate: -50% 0;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  background: rgba(255, 255, 255, 0.78);
+  color: #1e3a33;
+}
+
+.heart {
+  position: absolute;
+  right: 12%;
+  bottom: 1rem;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, 0.85);
+  cursor: pointer;
+  box-shadow: 0 6px 14px -8px rgba(0, 0, 0, 0.5);
+  transition: transform 0.25s var(--ease);
+}
+.heart:hover {
+  transform: scale(1.08);
+}
+.heart svg {
+  width: 22px;
+  fill: none;
+  stroke: #c9345c;
+  stroke-width: 1.8;
+}
+.heart.is-on svg {
+  fill: #e0607a;
+  stroke: #c9345c;
+}
+.heart.is-on {
+  animation: heart-pop 0.35s var(--ease);
+}
+@keyframes heart-pop {
+  50% {
+    transform: scale(1.22);
+  }
+}
+
+@media (max-width: 560px) {
+  .plots {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.8rem 0.9rem;
+  }
+  .plot-card__title {
+    font-size: 1.05rem;
+  }
+  .plot-card__who {
+    font-size: 0.8rem;
+  }
+  .heart {
+    width: 34px;
+    height: 34px;
+    right: 8%;
+    bottom: 0.6rem;
+  }
+  .heart svg {
+    width: 18px;
+  }
+}

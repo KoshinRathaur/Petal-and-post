@@ -15,6 +15,8 @@ const Send = lazy(() => import('./pages/Send.jsx'));
 const Shared = lazy(() => import('./pages/Shared.jsx'));
 const Inbox = lazy(() => import('./pages/Inbox.jsx'));
 const OpenBouquet = lazy(() => import('./pages/OpenBouquet.jsx'));
+const MyGarden = lazy(() => import('./pages/MyGarden.jsx'));
+const Memory = lazy(() => import('./pages/Memory.jsx'));
 import RequireAuth from './auth/RequireAuth.jsx';
 import NotFound from './pages/NotFound.jsx';
 
@@ -29,6 +31,22 @@ export default function App() {
         <Routes location={location} key={location.pathname}>
           <Route path="/" element={<Home />} />
           <Route path="/garden" element={<Garden />} />
+          <Route
+            path="/garden/mine"
+            element={
+              <RequireAuth>
+                <MyGarden />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/garden/mine/:id"
+            element={
+              <RequireAuth>
+                <Memory />
+              </RequireAuth>
+            }
+          />
           <Route path="/create" element={<Create />} />
           <Route path="/create/letter" element={<Write />} />
           <Route path="/create/send" element={<Send />} />

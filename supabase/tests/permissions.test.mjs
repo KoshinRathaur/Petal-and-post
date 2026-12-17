@@ -31,7 +31,7 @@ await c.query(`
   alter default privileges in schema public grant all on tables to anon, authenticated;
   alter default privileges in schema public grant execute on functions to anon, authenticated;
 `);
-for (const file of ['0001_petal_and_post.sql', '0002_sending.sql', '0003_inbox.sql']) {
+for (const file of ['0001_petal_and_post.sql', '0002_sending.sql', '0003_inbox.sql', '0004_garden.sql']) {
   await c.query(fs.readFileSync(new URL(`../migrations/${file}`, import.meta.url), 'utf8'));
 }
 console.log('migration ran');
@@ -158,6 +158,35 @@ await c.query(`update public.bouquets set scheduled_at = now() + interval '3 day
 r = await as(bob, `select id from public.get_inbox()`); ok('a bouquet scheduled for later stays hidden', !r.rows?.some((x) => x.id === later.id));
 r = await as(bob, `select public.unread_count() n`); ok('and does not count as unread yet', r.rows?.[0]?.n === 2);
 r = await as(bob, `select public.mark_opened($1) ok`, [later.id]); ok('and cannot be opened early', r.rows?.[0]?.ok === null);
+
+// ---------------- Phase 7: the Forever Garden ----------------
+r = await as(bob, `select id from public.get_garden()`);
+ok('unopened envelopes stay out of the garden until opened', r.rows?.length === 1 && r.rows[0].id === sentToBob.id, r.error ?? JSON.stringify(r.rows));
+await as(bob, `select public.mark_opened($1)`, [anonToBob.id]);
+await as(bob, `select public.mark_opened($1)`, [draft]);
+r = await as(bob, `select * from public.get_garden()`);
+const gNamed = r.rows?.find((x) => x.id === sentToBob.id);
+const gSecret = r.rows?.find((x) => x.id === anonToBob.id);
+ok("bob's garden holds what he received (not the one scheduled for later)", r.rows?.length === 3 && !r.rows.some((x) => x.id === later.id), r.error ?? JSON.stringify(r.rows?.map((x) => x.title)));
+ok('received bouquets are marked received, with the sender', gNamed?.kind === 'received' && gNamed?.other_username === 'alice_1');
+ok('anonymous senders stay anonymous in the garden', gSecret && gSecret.other_name === null && gSecret.other_username === null && gSecret.signature === null);
+ok("a recipient doesn't get the private link token", gNamed?.share_token === null);
+ok('his earlier keep shows as a favourite', gNamed?.is_favourite === true && gSecret?.is_favourite === false);
+r = await as(alice, `select * from public.get_garden()`);
+ok("alice's garden holds what she sent, with who she sent it to", r.rows?.some((x) => x.id === sentToBob.id && x.kind === 'sent' && x.other_username === 'bob'), r.error ?? '');
+ok('her garden leaves out unsent drafts', !r.rows?.some((x) => x.id === stillDraft.id));
+ok('she gets the link token for bouquets she sent', !!r.rows?.find((x) => x.id === sentToBob.id)?.share_token);
+r = await as(bob, `select public.set_garden_note($1, '  The winter Asha got me through.  ') n`, [anonToBob.id]);
+ok('bob can write a note (trimmed)', r.rows?.[0]?.n === 'The winter Asha got me through.', r.error ?? '');
+r = await as(bob, `select note, is_favourite from public.get_garden($1)`, [anonToBob.id]);
+ok('writing a note also makes it a favourite', r.rows?.[0]?.note === 'The winter Asha got me through.' && r.rows[0].is_favourite === true);
+r = await as(bob, `select public.set_garden_note($1, 'Changed my mind') n`, [anonToBob.id]);
+r = await as(bob, `select note from public.get_garden($1)`, [anonToBob.id]); ok('bob can change his note', r.rows?.[0]?.note === 'Changed my mind');
+r = await as(alice, `select note from public.get_garden($1)`, [anonToBob.id]); ok("alice can't read bob's note on her bouquet", r.rows?.[0]?.note === null);
+r = await as(carol, `select public.set_garden_note($1, 'mine')`, [anonToBob.id]); ok("carol can't write notes on bouquets that aren't hers", /isn't in your garden/.test(r.error ?? ''), r.error);
+r = await as(bob, `select public.set_garden_note($1, repeat('x', 501))`, [anonToBob.id]); ok('notes over 500 characters are refused', /500/.test(r.error ?? ''), r.error);
+r = await as(bob, `select public.set_garden_note($1, 'early')`, [later.id]); ok("bob can't note a bouquet before it arrives", !!r.error, r.error);
+r = await as(null, `select * from public.get_garden()`); ok('visitors have no garden', !!r.error);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 await c.end(); await db.stop();

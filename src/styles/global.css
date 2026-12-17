@@ -114,3 +114,15 @@ button {
   font-style: italic;
   color: var(--ink-soft);
 }
+
+/* "In reply to …" lines on letters that answer another bouquet */
+.reply-to {
+  font-family: var(--font-display);
+  font-style: italic;
+  color: var(--ink-soft);
+  margin-top: 0.3rem;
+}
+.reply-to--small {
+  font-size: 0.88rem;
+  margin-top: 0.1rem;
+}

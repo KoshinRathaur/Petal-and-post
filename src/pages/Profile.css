@@ -155,3 +155,22 @@ a.chip {
   text-decoration: none;
   color: var(--ink);
 }
+
+.profile__garden {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.3rem 1.5rem;
+  border-radius: var(--radius-l);
+  background: var(--stage);
+  color: var(--ink);
+  text-decoration: none;
+}
+.profile__garden strong {
+  display: block;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: var(--step-2);
+}

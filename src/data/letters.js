@@ -212,6 +212,7 @@ export const EMPTY_LETTER = {
   stamp: 'rose',
   seal: 'crimson',
   corners: 'lavender',
+  replyTo: '',
 };
 
 export const LIMITS = { title: 60, message: 1000, signature: 40 };

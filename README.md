@@ -2,7 +2,7 @@
 
 A little garden of messages: arrange a bouquet, tuck a letter inside, send it to someone.
 
-This repository is built in phases. **Phases 1 to 6 are done**: the homepage (with its scroll story), navigation, light and dark themes, the flower carousel, the Garden page, the bouquet studio at `/create`, the letter composer at `/create/letter`, accounts (sign up, sign in, profile) backed by a Supabase database, sending (to another person, or as a private link anyone can open at `/b/…`), and the inbox, where bouquets arrive as sealed envelopes you open.
+This repository is built in phases. **Phases 1 to 7 are done**: the homepage (with its scroll story), navigation, light and dark themes, the flower carousel, the Garden page, the bouquet studio at `/create`, the letter composer at `/create/letter`, accounts (sign up, sign in, profile) backed by a Supabase database, sending (to another person, or as a private link anyone can open at `/b/…`), the inbox, where bouquets arrive as sealed envelopes you open, and the Forever Garden at `/garden/mine`, a gallery of everything you've received and sent, with favourites and private notes.
 
 **Doing Phase 4 for the first time?** Jump to [Phase 4 setup](#phase-4-setup-connect-supabase). Until you do it, the app still runs; bouquets just save in the browser.
 
@@ -54,6 +54,7 @@ petal-and-post/
 │   ├── migrations/0001_petal_and_post.sql   ★ the database: tables, security rules, sign-up trigger
 │   ├── migrations/0002_sending.sql          sending and private links (Phase 5)
 │   ├── migrations/0003_inbox.sql            the inbox, opening, unread count (Phase 6)
+│   ├── migrations/0004_garden.sql           the Forever Garden and notes (Phase 7)
 │   └── tests/permissions.test.mjs           optional: proves the security rules on a local copy
 └── src/
     ├── main.jsx            entry point: loads fonts + global CSS, starts React and the router
@@ -61,7 +62,8 @@ petal-and-post/
     ├── lib/
     │   ├── supabase.js     ★ the Supabase client, made from your two .env.local values
     │   ├── cloudBouquets.js  save / list / delete / send bouquets in the database
-    │   └── inbox.js        the recipient's side: inbox, opening, keeping, unread count
+    │   ├── inbox.js        the recipient's side: inbox, opening, keeping, unread count
+    │   └── garden.js       the Forever Garden: list, favourites, notes
     ├── auth/
     │   ├── AuthProvider.jsx  who is signed in, shared with every page (useAuth)
     │   └── RequireAuth.jsx   wrap a page so only signed-in people can open it
@@ -88,8 +90,9 @@ petal-and-post/
     │   ├── letter/         the letter composer: Composer, LetterCard (the letter itself), PreviewScene, Stamp
     │   ├── send/           SendPage: choose a person or a private link, then send
     │   ├── inbox/          Envelope: the envelope drawing, used in the inbox and when opening
+    │   ├── garden/         GardenTabs: switch between the flower register and your own garden
     │   └── ui/             small reusable bits: WaxSeal, Postmark, FloatingPetals, ThemeToggle, Unfinished
-    └── pages/              one file per page: Home, Garden, Create, Write, Send, Shared (/b/…), Inbox, OpenBouquet (/inbox/…), Profile, AuthPage, NotFound
+    └── pages/              one file per page: Home, Garden, Create, Write, Send, Shared (/b/…), Inbox, OpenBouquet (/inbox/…), MyGarden (/garden/mine), Memory (/garden/mine/…), Profile, AuthPage, NotFound
 ```
 
 **Rule of thumb:** a *page* is something with its own URL; a *component* is a reusable piece of a page. Each component keeps its CSS in a file next to it.
@@ -265,7 +268,7 @@ npm install --no-save embedded-postgres@17.12.0-beta.19 pg
 node supabase/tests/permissions.test.mjs
 ```
 
-This starts a throwaway Postgres on your computer (not your real project), runs the SQL file, then acts as different people to prove who can see and change what. Expect `61 passed, 0 failed`.
+This starts a throwaway Postgres on your computer (not your real project), runs the SQL file, then acts as different people to prove who can see and change what. Expect `78 passed, 0 failed`.
 
 ### What the database looks like
 
@@ -319,6 +322,18 @@ Run one more SQL file: Supabase → **SQL Editor** → **New query** → paste a
 - **Send a bouquet back** starts a new bouquet with the letter already addressed to the sender. It's only offered when the sender showed their name, because there's no one to reply to otherwise.
 - **The opening animation** has four stages: sealed → the flap opens → the bouquet rises → the flowers settle and the letter slides in. They're in `src/pages/OpenBouquet.jsx` and `src/components/inbox/Envelope.jsx`. If your device asks for reduced motion, it skips straight to the letter. An envelope you've already opened goes straight to the letter too, with **Open it again** to replay.
 
+## Phase 7 setup: switch on the Forever Garden
+
+One more SQL file: Supabase → **SQL Editor** → **New query** → paste all of `supabase/migrations/0004_garden.sql` → **Run**.
+
+### How the garden works
+
+- **The Garden** in the menu now has two sides: *Flowers and meanings* (the register, open to everyone) and *My Forever Garden* (yours, after signing in).
+- Your garden shows every bouquet **you've sent** and every bouquet **you've received and opened**. Unopened envelopes stay out, so the garden never spoils the opening. It comes from `get_garden()`, which hides anonymous senders exactly like the inbox does.
+- **The heart** marks a favourite: a row in `saved_bouquets`, which only you can read.
+- **Notes**: open any bouquet in the garden and write what it meant to you. `set_garden_note()` saves it, and writing a note also makes the bouquet a favourite. Notes are private: the sender never sees them. Removing a favourite removes its note too.
+- **Replies are threaded.** "Send a bouquet back" (from the inbox or the garden) remembers which bouquet you're answering. The other person sees "In reply to …" on the envelope and the letter.
+
 ## 7. The roadmap
 
 | Phase | What gets built |
@@ -329,5 +344,5 @@ Run one more SQL file: Supabase → **SQL Editor** → **New query** → paste a
 | **4 ✓** | Supabase: tables, Row Level Security, sign up / sign in / sign out, usernames, profile, saving to your account |
 | **5 ✓** | Sending: find a user, send, private share links, anonymous option |
 | **6 ✓** | Inbox: envelopes, opening animation, unread badge, keep, reply |
-| 7 | Forever Garden, saved bouquets, notes, reply bouquets |
+| **7 ✓** | Forever Garden, favourites, private notes, threaded reply bouquets |
 | 8 | Scheduled delivery, shareable cards, accessibility pass, testing, final deploy |

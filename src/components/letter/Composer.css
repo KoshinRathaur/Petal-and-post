@@ -429,3 +429,15 @@
   font: inherit;
   font-size: 0.95rem;
 }
+
+.replying {
+  padding: 0.7rem 1rem;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--hydrangea) 14%, var(--surface));
+  font-size: 0.95rem;
+}
+.replying .btn {
+  min-height: 0;
+  padding-block: 0.1rem;
+  font-size: 0.92rem;
+}

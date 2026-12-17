@@ -1,0 +1,134 @@
+.memory {
+  padding-top: clamp(2rem, 6vw, 4rem);
+  overflow-x: clip;
+}
+.memory__head {
+  text-align: center;
+  position: relative;
+}
+.memory__back {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.memory__who {
+  font-family: var(--font-hand);
+  font-size: 1.35rem;
+  color: var(--rose);
+}
+.memory__head h1 {
+  margin-top: 0.3rem;
+  font-size: var(--step-4);
+  font-style: italic;
+  font-variation-settings: 'opsz' 96;
+}
+.memory__scene {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  align-items: center;
+  gap: clamp(1rem, 4vw, 3rem);
+  margin-top: 2rem;
+  padding: clamp(1.5rem, 4vw, 3rem);
+  border-radius: 28px;
+  background: var(--stage);
+}
+.memory__bouquet svg {
+  width: 100%;
+  height: auto;
+  max-height: 64svh;
+}
+.memory__letter {
+  max-width: 520px;
+  transform: rotate(1.2deg);
+}
+.memory__below {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 2rem;
+  margin-top: 2rem;
+  align-items: start;
+}
+.memory__note {
+  padding: 1.4rem 1.5rem;
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.memory__note label {
+  display: block;
+  font-weight: 500;
+  margin-bottom: 0.6rem;
+}
+.memory__note textarea {
+  width: 100%;
+  padding: 0.8rem 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-hand);
+  font-size: 1.15rem;
+  line-height: 1.6;
+  resize: vertical;
+}
+.memory__note textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.memory__note-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.7rem;
+}
+.memory__note-row .counter {
+  margin-left: 0;
+}
+.memory__note-status {
+  margin-left: auto;
+  font-size: 0.9rem;
+  color: var(--sage);
+}
+.memory__note-row .btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.memory__actions {
+  display: grid;
+  gap: 0.7rem;
+  justify-items: stretch;
+}
+
+.memory--missing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1rem;
+}
+.memory--missing h1 {
+  font-size: var(--step-3);
+  font-style: italic;
+}
+.memory--missing p {
+  color: var(--ink-soft);
+}
+.memory__missing-art {
+  width: 80px;
+}
+
+@media (max-width: 860px) {
+  .memory__scene,
+  .memory__below {
+    grid-template-columns: 1fr;
+  }
+  .memory__bouquet {
+    max-width: 380px;
+    margin-inline: auto;
+  }
+  .memory__back {
+    position: static;
+    margin-bottom: 0.5rem;
+  }
+}
