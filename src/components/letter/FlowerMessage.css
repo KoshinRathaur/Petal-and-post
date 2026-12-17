@@ -1,0 +1,43 @@
+.flower-message {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  perspective: 800px;
+}
+.flower-message__card {
+  width: min(560px, 100%);
+  padding: 1.3rem 1.5rem;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  text-align: center;
+  transform-origin: top center;
+  box-shadow: var(--shadow-paper);
+}
+.flower-message__label {
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+.flower-message__sentence {
+  margin-top: 0.4rem;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: var(--step-1);
+  line-height: 1.35;
+}
+.flower-message__secret {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--line-strong);
+  font-family: var(--font-hand);
+  font-size: 1.45rem;
+  color: var(--rose-ink);
+  line-height: 1.35;
+}
+.flower-message__secret span {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  margin-bottom: 0.2rem;
+}

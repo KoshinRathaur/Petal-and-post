@@ -7,7 +7,7 @@ import { supabase } from './supabase';
 import { cleanArrangement, cleanLetter } from '../components/studio/storage';
 
 const COLUMNS =
-  'id, title, flower_data, wrapping_data, letter_data, message, sender_signature, is_anonymous, created_at, sent_at, share_token, ' +
+  'id, title, flower_data, wrapping_data, letter_data, message, sender_signature, is_anonymous, created_at, sent_at, scheduled_at, share_token, ' +
   // bouquets has two links to profiles (sender and recipient), so we name which one we mean
   'recipient:profiles!bouquets_recipient_id_fkey(username)';
 
@@ -56,6 +56,7 @@ export function fromRow(row) {
     letter,
     sent: Boolean(row.sent_at),
     sentAt: row.sent_at,
+    arrivesOn: row.scheduled_at ?? row.sent_at, // later than sentAt for capsules
     shareToken: row.share_token,
     recipientUsername: row.recipient?.username ?? null,
     cloud: true,
@@ -103,15 +104,23 @@ export async function searchPeople(query, myId) {
 
 // Sending happens inside the database (see supabase/migrations/0002_sending.sql),
 // which checks the draft, the recipient and the daily limit before anything changes.
-export async function sendBouquet(bouquetId, username, anonymous) {
+// deliverAt: a Date for a message capsule, or null to send right away.
+export async function sendBouquet(bouquetId, username, anonymous, deliverAt = null) {
   const { data, error } = await supabase.rpc('send_bouquet', {
     p_bouquet: bouquetId,
     p_recipient: username || null,
     p_anonymous: anonymous,
+    p_deliver_at: deliverAt ? deliverAt.toISOString() : null,
   });
   if (error) throw error;
   const row = data?.[0];
-  return { token: row.link_token, recipientUsername: row.recipient_username, sentOn: row.sent_on };
+  return {
+    token: row.link_token,
+    recipientUsername: row.recipient_username,
+    sentOn: row.sent_on,
+    arrivesOn: row.arrives_on,
+    scheduled: Boolean(deliverAt),
+  };
 }
 
 export async function getSharedBouquet(token) {

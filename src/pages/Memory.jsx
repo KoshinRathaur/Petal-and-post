@@ -7,6 +7,8 @@ import BouquetScene from '../components/flowers/BouquetScene.jsx';
 import LetterCard from '../components/letter/LetterCard.jsx';
 import FlowerArt from '../components/flowers/FlowerArt.jsx';
 import GardenTabs from '../components/garden/GardenTabs.jsx';
+import FlowerMessage from '../components/letter/FlowerMessage.jsx';
+import CardButton from '../components/ui/CardButton.jsx';
 import { friendlyError } from '../lib/supabase';
 import { addFavourite, getGardenItem, removeFavourite, setGardenNote } from '../lib/garden';
 import { shareUrl } from '../lib/cloudBouquets';
@@ -132,6 +134,10 @@ export default function Memory() {
         </div>
       </div>
 
+      <div className="memory__message">
+        <FlowerMessage items={item.arrangement.items} />
+      </div>
+
       <div className="memory__below">
         <form className="memory__note" onSubmit={saveNote}>
           <label htmlFor="memory-note">
@@ -170,6 +176,11 @@ export default function Memory() {
           {item.kind === 'received' && item.otherUsername && (
             <button className="btn btn--ghost" onClick={reply}>Send a bouquet back</button>
           )}
+          <CardButton
+            arrangement={item.arrangement}
+            title={item.letter.title}
+            fromLine={item.kind === 'received' && item.otherName ? `from ${item.otherName}` : ''}
+          />
           {item.kind === 'sent' && item.shareToken && (
             <button className="btn btn--ghost" onClick={copyLink}>{copied ? 'Copied' : 'Copy its link'}</button>
           )}

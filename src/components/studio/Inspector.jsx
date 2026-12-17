@@ -1,21 +1,12 @@
 import { getItemDef, getItemVariant } from '../../data/catalog';
 import FlowerArt from '../flowers/FlowerArt.jsx';
+import { bouquetMeanings, hiddenMessages } from '../../lib/flowerMessage';
 
 const BASE_SCALE = 1.6; // shown as 100%
 
-// The "language of flowers": what the chosen flowers say together.
-export function bouquetMeanings(items) {
-  const seen = new Map();
-  items.forEach((it) => {
-    const def = getItemDef(it.type);
-    const v = getItemVariant(it.type, it.variant);
-    const key = `${it.type}-${v.id}`;
-    if (!seen.has(key)) seen.set(key, { key, name: def.variants.length > 1 ? `${v.name} ${def.name.toLowerCase()}` : def.name, note: v.note, type: it.type, variant: v.id });
-  });
-  return [...seen.values()];
-}
+export { bouquetMeanings };
 
-export default function Inspector({ item, items, onChange, onChangeCoalesced, onLayer, onDuplicate, onRemove, onDone }) {
+export default function Inspector({ item, items, onChange, onChangeCoalesced, onLayer, onDuplicate, onRemove, onDone, onPick }) {
   if (!item) {
     const meanings = bouquetMeanings(items);
     return (
@@ -36,9 +27,36 @@ export default function Inspector({ item, items, onChange, onChangeCoalesced, on
             ))}
           </ul>
         )}
+        {hiddenMessages(items).map((line) => (
+          <p key={line} className="inspector__secret">
+            <span>Hidden message unlocked</span>
+            {line}
+          </p>
+        ))}
+        {meanings.length > 0 && hiddenMessages(items).length === 0 && (
+          <p className="inspector__hint">Some flowers hide a secret message when they&rsquo;re paired. Try a few combinations.</p>
+        )}
         <p className="inspector__count">
           {items.length} {items.length === 1 ? 'stem' : 'stems'}
         </p>
+        {items.length > 0 && (
+          <details className="inspector__pieces">
+            <summary>Choose a piece to edit</summary>
+            <ul>
+              {items.map((it, i) => {
+                const d = getItemDef(it.type);
+                const v = getItemVariant(it.type, it.variant);
+                return (
+                  <li key={it.id}>
+                    <button type="button" className="chip" onClick={() => onPick(it.id)}>
+                      {i + 1}. {d.variants.length > 1 ? `${v.name} ${d.name.toLowerCase()}` : d.name}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </details>
+        )}
         <details className="inspector__keys">
           <summary>Keyboard shortcuts</summary>
           <dl>

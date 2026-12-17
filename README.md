@@ -2,7 +2,7 @@
 
 A little garden of messages: arrange a bouquet, tuck a letter inside, send it to someone.
 
-This repository is built in phases. **Phases 1 to 7 are done**: the homepage (with its scroll story), navigation, light and dark themes, the flower carousel, the Garden page, the bouquet studio at `/create`, the letter composer at `/create/letter`, accounts (sign up, sign in, profile) backed by a Supabase database, sending (to another person, or as a private link anyone can open at `/b/…`), the inbox, where bouquets arrive as sealed envelopes you open, and the Forever Garden at `/garden/mine`, a gallery of everything you've received and sent, with favourites and private notes.
+This repository is built in phases. **All eight phases are done**: the homepage (with its scroll story), navigation, light and dark themes, the flower carousel, the Garden page, the bouquet studio at `/create`, the letter composer at `/create/letter`, accounts (sign up, sign in, profile) backed by a Supabase database, sending (to another person, or as a private link anyone can open at `/b/…`), the inbox, where bouquets arrive as sealed envelopes you open, and the Forever Garden at `/garden/mine`, a gallery of everything you've received and sent, with favourites and private notes.
 
 **Doing Phase 4 for the first time?** Jump to [Phase 4 setup](#phase-4-setup-connect-supabase). Until you do it, the app still runs; bouquets just save in the browser.
 
@@ -55,6 +55,7 @@ petal-and-post/
 │   ├── migrations/0002_sending.sql          sending and private links (Phase 5)
 │   ├── migrations/0003_inbox.sql            the inbox, opening, unread count (Phase 6)
 │   ├── migrations/0004_garden.sql           the Forever Garden and notes (Phase 7)
+│   ├── migrations/0005_capsules.sql         message capsules and sealed links (Phase 8)
 │   └── tests/permissions.test.mjs           optional: proves the security rules on a local copy
 └── src/
     ├── main.jsx            entry point: loads fonts + global CSS, starts React and the router
@@ -63,7 +64,9 @@ petal-and-post/
     │   ├── supabase.js     ★ the Supabase client, made from your two .env.local values
     │   ├── cloudBouquets.js  save / list / delete / send bouquets in the database
     │   ├── inbox.js        the recipient's side: inbox, opening, keeping, unread count
-    │   └── garden.js       the Forever Garden: list, favourites, notes
+    │   ├── garden.js       the Forever Garden: list, favourites, notes
+    │   ├── flowerMessage.js  the language of flowers and the secret combinations
+    │   └── shareCard.jsx   draws a bouquet card as a PNG image
     ├── auth/
     │   ├── AuthProvider.jsx  who is signed in, shared with every page (useAuth)
     │   └── RequireAuth.jsx   wrap a page so only signed-in people can open it
@@ -268,7 +271,7 @@ npm install --no-save embedded-postgres@17.12.0-beta.19 pg
 node supabase/tests/permissions.test.mjs
 ```
 
-This starts a throwaway Postgres on your computer (not your real project), runs the SQL file, then acts as different people to prove who can see and change what. Expect `78 passed, 0 failed`.
+This starts a throwaway Postgres on your computer (not your real project), runs the SQL file, then acts as different people to prove who can see and change what. Expect `89 passed, 0 failed`.
 
 ### What the database looks like
 
@@ -334,6 +337,33 @@ One more SQL file: Supabase → **SQL Editor** → **New query** → paste all o
 - **Notes**: open any bouquet in the garden and write what it meant to you. `set_garden_note()` saves it, and writing a note also makes the bouquet a favourite. Notes are private: the sender never sees them. Removing a favourite removes its note too.
 - **Replies are threaded.** "Send a bouquet back" (from the inbox or the garden) remembers which bouquet you're answering. The other person sees "In reply to …" on the envelope and the letter.
 
+## Phase 8 setup: capsules
+
+The last SQL file: Supabase → **SQL Editor** → **New query** → paste all of `supabase/migrations/0005_capsules.sql` → **Run**.
+
+### What Phase 8 added
+
+- **Message capsules.** On the Send page, choose **On a day I choose** and pick a day and time, up to a year ahead. The bouquet is stored with a `scheduled_at` time. The inbox, the unread badge, the garden and the private link simply ignore it until that moment. Nothing runs in the background to "deliver" it: when the time passes, the next request just includes it. Before then, the link shows a sealed envelope with only who it's from and when it opens.
+- **The language of flowers.** "Read what the flowers are saying" (on opened bouquets, links and the garden) turns the flowers' meanings into a sentence. Some pairs unlock a **hidden message**: crimson roses with forget-me-nots, for example. The studio tells you when you've found one. The combinations live in `SECRET_COMBINATIONS` in `src/lib/flowerMessage.js`, so add your own there.
+- **Bouquet cards.** "Save as an image" draws a 1080 × 1350 card with the bouquet, its name and who it's from, and saves it as a PNG. On phones it opens the share sheet, so you can post it straight to WhatsApp or Instagram. It's all done in the browser with a `<canvas>`, and the code is only downloaded when someone asks for a card.
+- **Accessibility.** Every page was checked with axe-core in light and dark, with no problems left. Pink text uses a deeper rose (`--rose-ink`) so it's readable. Everything can be done with a keyboard, including picking flowers on the canvas ("Choose a piece to edit"). People who ask their device for reduced motion get still pages and skip the animations.
+
+## Going live checklist
+
+Work through this before you give the link to real people.
+
+1. **All five SQL files have been run, in order:** `0001` → `0002` → `0003` → `0004` → `0005`. In **Database → Functions** you should see `send_bouquet`, `get_inbox`, `get_garden` and the others.
+2. **Turn email confirmation back on:** **Authentication → Sign In / Providers → Email → Confirm email**. This proves each address belongs to the person signing up.
+3. **Use a real email sender.** Supabase's built-in email is meant for testing and only sends a handful per hour. For real users, set up your own SMTP (for example Resend or Brevo, both of which have free tiers) under **Authentication → Emails → SMTP settings**.
+4. **Point Supabase at the live site:** **Authentication → URL Configuration**. Set **Site URL** to your Vercel address, and keep both it and `http://localhost:5173/**` in **Redirect URLs**.
+5. **Vercel has both variables** (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`) for Production and Preview, and you've redeployed since adding them.
+6. **Run Supabase's advisors:** **Advisors → Security Advisor** and **Performance Advisor**. Every table already has Row Level Security on, so there should be no "RLS disabled" warnings. Read anything else they flag.
+7. **Check no secret has leaked:** search your GitHub repo for `sb_secret`. It should find nothing. If it ever does, create a new secret key in Supabase and delete the old one.
+8. **Do one full run-through on your phone:** sign up, make a bouquet, write the letter, send it to a second account, open it there, keep it, write a note, send a capsule for 15 minutes ahead, and open a private link while signed out. Try dark mode too.
+9. **Know that free projects sleep.** Supabase can pause a free project that has had no activity for a while. If the site suddenly can't sign anyone in, open the dashboard and restore it.
+
+**Demo data:** don't put pretend bouquets into your real project. If you want a demo to show people, make a second Supabase project called `petal-and-post-demo`, run the same SQL files there, fill it with sample accounts, and connect it to a separate Vercel project. That way demo data is clearly separate from real people's letters.
+
 ## 7. The roadmap
 
 | Phase | What gets built |
@@ -345,4 +375,4 @@ One more SQL file: Supabase → **SQL Editor** → **New query** → paste all o
 | **5 ✓** | Sending: find a user, send, private share links, anonymous option |
 | **6 ✓** | Inbox: envelopes, opening animation, unread badge, keep, reply |
 | **7 ✓** | Forever Garden, favourites, private notes, threaded reply bouquets |
-| 8 | Scheduled delivery, shareable cards, accessibility pass, testing, final deploy |
+| **8 ✓** | Message capsules, the language of flowers and hidden messages, shareable image cards, accessibility pass, going-live checklist |

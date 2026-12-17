@@ -37,6 +37,7 @@
 
   /* accents borrowed from the flowers */
   --rose: #e0607a;
+  --rose-ink: #b23558; /* rose for text: dark enough to read on white */
   --hydrangea: #5c7fe0;
   --butter: #f5c842;
   --sage: #6faa7c;
@@ -102,6 +103,7 @@
   --on-deep-soft: #a9bcb2;
 
   --rose: #ff8aa4;
+  --rose-ink: #ff9cb3;
   --hydrangea: #94adff;
   --butter: #ffd85e;
   --sage: #8fcf9e;

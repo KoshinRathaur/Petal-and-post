@@ -211,6 +211,11 @@ export default function Profile() {
                 <span className={`badge ${b.sent ? 'badge--sent' : ''}`}>
                   {b.sent ? (b.recipientUsername ? `Sent to @${b.recipientUsername}` : 'Shared by link') : 'Draft'}
                 </span>
+                {b.sent && new Date(b.arrivesOn) > new Date() && (
+                  <span className="badge badge--capsule">
+                    Arrives {new Date(b.arrivesOn).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
+                  </span>
+                )}
                 <h3>{b.letter?.title || 'Untitled bouquet'}</h3>
                 <p className="profile__muted profile__small">
                   {new Date(b.sentAt ?? b.savedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}

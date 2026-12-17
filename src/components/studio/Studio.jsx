@@ -360,6 +360,7 @@ export default function Studio() {
               setSelectedId(null);
               setPanel('add');
             }}
+            onPick={(id) => select(id)}
           />
         </aside>
       </div>

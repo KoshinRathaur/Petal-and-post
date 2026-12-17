@@ -14,7 +14,7 @@
 .memory__who {
   font-family: var(--font-hand);
   font-size: 1.35rem;
-  color: var(--rose);
+  color: var(--rose-ink);
 }
 .memory__head h1 {
   margin-top: 0.3rem;
@@ -131,4 +131,8 @@
     position: static;
     margin-bottom: 0.5rem;
   }
+}
+
+.memory__message {
+  margin-top: 1.6rem;
 }

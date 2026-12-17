@@ -31,7 +31,7 @@ await c.query(`
   alter default privileges in schema public grant all on tables to anon, authenticated;
   alter default privileges in schema public grant execute on functions to anon, authenticated;
 `);
-for (const file of ['0001_petal_and_post.sql', '0002_sending.sql', '0003_inbox.sql', '0004_garden.sql']) {
+for (const file of ['0001_petal_and_post.sql', '0002_sending.sql', '0003_inbox.sql', '0004_garden.sql', '0005_capsules.sql']) {
   await c.query(fs.readFileSync(new URL(`../migrations/${file}`, import.meta.url), 'utf8'));
 }
 console.log('migration ran');
@@ -187,6 +187,25 @@ r = await as(carol, `select public.set_garden_note($1, 'mine')`, [anonToBob.id])
 r = await as(bob, `select public.set_garden_note($1, repeat('x', 501))`, [anonToBob.id]); ok('notes over 500 characters are refused', /500/.test(r.error ?? ''), r.error);
 r = await as(bob, `select public.set_garden_note($1, 'early')`, [later.id]); ok("bob can't note a bouquet before it arrives", !!r.error, r.error);
 r = await as(null, `select * from public.get_garden()`); ok('visitors have no garden', !!r.error);
+
+// ---------------- Phase 8: message capsules ----------------
+const cap = await draftFor(alice, { title: 'Open on your birthday' });
+r = await as(alice, `select * from public.send_bouquet($1, 'carol', false, now() - interval '1 hour')`, [cap.id]);
+ok('a capsule cannot be scheduled in the past', /few minutes from now/.test(r.error ?? ''), r.error);
+r = await as(alice, `select * from public.send_bouquet($1, 'carol', false, now() + interval '2 years')`, [cap.id]);
+ok('a capsule cannot be scheduled more than a year ahead', /a year ahead/.test(r.error ?? ''), r.error);
+r = await as(alice, `select * from public.send_bouquet($1, 'carol', false, now() + interval '10 days')`, [cap.id]);
+ok('alice can schedule a capsule for carol', r.rows?.[0]?.recipient_username === 'carol' && new Date(r.rows[0].arrives_on) > new Date(Date.now() + 9 * 864e5), r.error ?? '');
+r = await as(carol, `select id from public.get_inbox()`); ok("the capsule isn't in carol's inbox yet", !r.rows?.some((x) => x.id === cap.id));
+r = await as(carol, `select public.unread_count() n`); ok('and her unread count ignores it', r.rows?.[0]?.n === 0, JSON.stringify(r.rows));
+r = await as(null, `select * from public.get_shared_bouquet($1)`, [cap.share_token]);
+ok('its link is sealed: no title, flowers or message yet', r.rows?.[0]?.is_sealed === true && r.rows[0].title === null && r.rows[0].flower_data === null && r.rows[0].message === null, r.error ?? '');
+ok('a sealed link still says who it is from and when it opens', r.rows?.[0]?.sender_name === 'Alice R' && !!r.rows[0].opens_on);
+r = await as(alice, `select id from public.get_garden() where id = $1`, [cap.id]); ok('the capsule is in alice’s garden as sent', r.rows?.length === 1);
+await c.query(`update public.bouquets set scheduled_at = now() - interval '1 minute' where id = $1`, [cap.id]); // time passes…
+r = await as(carol, `select id from public.get_inbox()`); ok('once its day comes, it arrives in carol’s inbox', r.rows?.some((x) => x.id === cap.id));
+r = await as(carol, `select public.unread_count() n`); ok('and counts as unread', r.rows?.[0]?.n === 1);
+r = await as(null, `select title, is_sealed from public.get_shared_bouquet($1)`, [cap.share_token]); ok('and the link opens', r.rows?.[0]?.is_sealed === false && r.rows[0].title === 'Open on your birthday');
 
 console.log(`\n${pass} passed, ${fail} failed`);
 await c.end(); await db.stop();

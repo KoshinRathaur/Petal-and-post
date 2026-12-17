@@ -366,7 +366,7 @@
   margin-bottom: 0.4rem;
 }
 .occasions--romantic .occasions__label {
-  color: var(--rose);
+  color: var(--rose-ink);
 }
 .choice--romantic {
   border-color: color-mix(in srgb, var(--rose) 45%, var(--line));
@@ -378,7 +378,7 @@
 }
 .occasions__tip {
   margin-top: 0.7rem;
-  color: var(--rose);
+  color: var(--rose-ink);
 }
 
 /* suggested look */

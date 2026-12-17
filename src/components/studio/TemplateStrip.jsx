@@ -3,11 +3,11 @@ import Bouquet from '../flowers/Bouquet.jsx';
 
 export default function TemplateStrip({ activeId, onPick }) {
   return (
-    <div className="templates" role="list" aria-label="Ready-made bouquets">
+    <ul className="templates" aria-label="Ready-made bouquets">
       {TEMPLATES.map((t) => (
+        <li key={t.id}>
         <button
-          key={t.id}
-          role="listitem"
+          type="button"
           className={`template ${activeId === t.id ? 'is-active' : ''}`}
           onClick={() => onPick(t)}
           aria-pressed={activeId === t.id}
@@ -15,7 +15,8 @@ export default function TemplateStrip({ activeId, onPick }) {
           <Bouquet stems={t.stems} extras={t.extras} paper={t.paper} ribbon={t.ribbon} className="template__art" title="" aria-hidden="true" />
           <span>{t.title}</span>
         </button>
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }

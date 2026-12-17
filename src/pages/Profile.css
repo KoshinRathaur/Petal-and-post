@@ -174,3 +174,9 @@ a.chip {
   font-weight: 400;
   font-size: var(--step-2);
 }
+
+.badge--capsule {
+  margin-left: 0.3rem;
+  background: color-mix(in srgb, var(--hydrangea) 22%, var(--surface));
+  color: var(--ink);
+}

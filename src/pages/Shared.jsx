@@ -9,6 +9,9 @@ import BouquetScene from '../components/flowers/BouquetScene.jsx';
 import FlowerArt from '../components/flowers/FlowerArt.jsx';
 import LetterCard from '../components/letter/LetterCard.jsx';
 import NotConnected from '../components/ui/NotConnected.jsx';
+import Envelope from '../components/inbox/Envelope.jsx';
+import CardButton from '../components/ui/CardButton.jsx';
+import FlowerMessage from '../components/letter/FlowerMessage.jsx';
 import { useAuth } from '../auth/AuthProvider.jsx';
 import { friendlyError } from '../lib/supabase';
 import { getSharedBouquet } from '../lib/cloudBouquets';
@@ -34,6 +37,7 @@ export default function Shared() {
       .then((row) => {
         if (cancelled) return;
         if (!row) return setState({ status: 'missing' });
+        if (row.is_sealed) return setState({ status: 'sealed', from: row.sender_name, opensOn: row.opens_on });
         const arrangement = cleanArrangement({ items: row.flower_data, ...row.wrapping_data });
         const letter = cleanLetter({
           ...(row.letter_data ?? {}),
@@ -53,6 +57,26 @@ export default function Shared() {
   if (!configured) return <NotConnected />;
 
   if (state.status === 'loading') return <div className="page-loading" role="status">Unwrapping…</div>;
+
+  if (state.status === 'sealed') {
+    const opens = new Date(state.opensOn);
+    const days = Math.ceil((opens - Date.now()) / 864e5);
+    const soon = new Intl.RelativeTimeFormat('en-GB', { numeric: 'auto' }).format(days, 'day');
+    return (
+      <Page className="container shared shared--sealed">
+        <div className="shared__sealed-art" aria-hidden="true">
+          <Envelope state="sealed" letter={{ seal: 'crimson', stamp: 'forgetmenot' }} />
+        </div>
+        <p className="shared__from">{state.from ? `From ${state.from}` : 'From someone who thinks of you'}</p>
+        <h1>Something is waiting for you</h1>
+        <p>
+          It&rsquo;s sealed until <strong>{opens.toLocaleString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' })}</strong>
+          {days > 0 ? ` (${soon})` : ''}. Come back to this link then.
+        </p>
+        <button className="btn btn--ghost" onClick={() => window.location.reload()}>Check again</button>
+      </Page>
+    );
+  }
 
   if (state.status !== 'ready') {
     return (
@@ -91,6 +115,11 @@ export default function Shared() {
         >
           <LetterCard letter={letter} />
         </motion.div>
+      </div>
+
+      <div className="shared__extras">
+        <FlowerMessage items={arrangement.items} />
+        <CardButton arrangement={arrangement} title={letter.title} fromLine={from ? `from ${from}` : ''} />
       </div>
 
       <section className="shared__after">

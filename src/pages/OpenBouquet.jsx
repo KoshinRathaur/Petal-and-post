@@ -9,6 +9,8 @@ import Envelope from '../components/inbox/Envelope.jsx';
 import BouquetScene from '../components/flowers/BouquetScene.jsx';
 import LetterCard from '../components/letter/LetterCard.jsx';
 import FlowerArt from '../components/flowers/FlowerArt.jsx';
+import FlowerMessage from '../components/letter/FlowerMessage.jsx';
+import CardButton from '../components/ui/CardButton.jsx';
 import { useAuth } from '../auth/AuthProvider.jsx';
 import { friendlyError } from '../lib/supabase';
 import { getInboxItem, keepBouquet, markOpened, unkeepBouquet } from '../lib/inbox';
@@ -175,6 +177,15 @@ export default function OpenBouquet() {
             </div>
 
             <motion.div
+              className="open__message"
+              initial={reduce ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: reduce ? 0 : 2.2, duration: 0.5 }}
+            >
+              <FlowerMessage items={item.arrangement.items} />
+            </motion.div>
+
+            <motion.div
               className="open__actions"
               initial={reduce ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
@@ -195,6 +206,7 @@ export default function OpenBouquet() {
               ) : (
                 <p className="open__anon">They chose to stay anonymous, so there&rsquo;s no one to reply to.</p>
               )}
+              <CardButton arrangement={item.arrangement} title={item.letter.title} fromLine={item.from ? `from ${item.from}` : ''} />
               {!reduce && (
                 <button className="btn btn--quiet" onClick={replay}>
                   Open it again
