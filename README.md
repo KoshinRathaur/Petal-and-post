@@ -2,7 +2,7 @@
 
 A little garden of messages: arrange a bouquet, tuck a letter inside, send it to someone.
 
-This repository is built in phases. **Phases 1 to 5 are done**: the homepage (with its scroll story), navigation, light and dark themes, the flower carousel, the Garden page, the bouquet studio at `/create`, the letter composer at `/create/letter`, accounts (sign up, sign in, profile) backed by a Supabase database, and sending: to another person, or as a private link anyone can open at `/b/…`. The Inbox shows a placeholder until Phase 6.
+This repository is built in phases. **Phases 1 to 6 are done**: the homepage (with its scroll story), navigation, light and dark themes, the flower carousel, the Garden page, the bouquet studio at `/create`, the letter composer at `/create/letter`, accounts (sign up, sign in, profile) backed by a Supabase database, sending (to another person, or as a private link anyone can open at `/b/…`), and the inbox, where bouquets arrive as sealed envelopes you open.
 
 **Doing Phase 4 for the first time?** Jump to [Phase 4 setup](#phase-4-setup-connect-supabase). Until you do it, the app still runs; bouquets just save in the browser.
 
@@ -53,13 +53,15 @@ petal-and-post/
 ├── supabase/
 │   ├── migrations/0001_petal_and_post.sql   ★ the database: tables, security rules, sign-up trigger
 │   ├── migrations/0002_sending.sql          sending and private links (Phase 5)
+│   ├── migrations/0003_inbox.sql            the inbox, opening, unread count (Phase 6)
 │   └── tests/permissions.test.mjs           optional: proves the security rules on a local copy
 └── src/
     ├── main.jsx            entry point: loads fonts + global CSS, starts React and the router
     ├── App.jsx             the list of pages (routes)
     ├── lib/
     │   ├── supabase.js     ★ the Supabase client, made from your two .env.local values
-    │   └── cloudBouquets.js  save / list / delete bouquets in the database
+    │   ├── cloudBouquets.js  save / list / delete / send bouquets in the database
+    │   └── inbox.js        the recipient's side: inbox, opening, keeping, unread count
     ├── auth/
     │   ├── AuthProvider.jsx  who is signed in, shared with every page (useAuth)
     │   └── RequireAuth.jsx   wrap a page so only signed-in people can open it
@@ -85,8 +87,9 @@ petal-and-post/
     │   │                   PreviewDialog, SavedDialog, Steps, useHistory (undo/redo), storage (saving)
     │   ├── letter/         the letter composer: Composer, LetterCard (the letter itself), PreviewScene, Stamp
     │   ├── send/           SendPage: choose a person or a private link, then send
+    │   ├── inbox/          Envelope: the envelope drawing, used in the inbox and when opening
     │   └── ui/             small reusable bits: WaxSeal, Postmark, FloatingPetals, ThemeToggle, Unfinished
-    └── pages/              one file per page: Home, Garden, Create, Write, Send, Shared (/b/…), Inbox, Profile, AuthPage, NotFound
+    └── pages/              one file per page: Home, Garden, Create, Write, Send, Shared (/b/…), Inbox, OpenBouquet (/inbox/…), Profile, AuthPage, NotFound
 ```
 
 **Rule of thumb:** a *page* is something with its own URL; a *component* is a reusable piece of a page. Each component keeps its CSS in a file next to it.
@@ -262,7 +265,7 @@ npm install --no-save embedded-postgres@17.12.0-beta.19 pg
 node supabase/tests/permissions.test.mjs
 ```
 
-This starts a throwaway Postgres on your computer (not your real project), runs the SQL file, then acts as different people to prove who can see and change what. Expect `45 passed, 0 failed`.
+This starts a throwaway Postgres on your computer (not your real project), runs the SQL file, then acts as different people to prove who can see and change what. Expect `61 passed, 0 failed`.
 
 ### What the database looks like
 
@@ -297,11 +300,24 @@ That's all. There are no new keys or settings.
 3. Every sent bouquet has a **private link** (`/b/` plus a long random code). Opening it calls `get_shared_bouquet()`, which returns only what's safe to show: no drafts, and no name or signature when you sent it anonymously. People don't need an account to open a link.
 4. Your **profile** marks each bouquet as *Draft*, *Sent to @someone* or *Shared by link*, with **Copy link** for sent ones.
 
-The person you send to will see it in their **Inbox** in Phase 6. Until then, send them the link too.
+The person you send to finds it in their **Inbox** (Phase 6).
 
 ### Try it with two accounts
 
 You need two accounts to send between. Either ask someone to sign up, or make a second one yourself with another email address. With a Gmail address you can use `yourname+test@gmail.com`; it arrives in the same inbox but counts as a new email. To be signed in as both at once, use a private (incognito) window for the second account.
+
+## Phase 6 setup: switch on the inbox
+
+Run one more SQL file: Supabase → **SQL Editor** → **New query** → paste all of `supabase/migrations/0003_inbox.sql` → **Run**.
+
+### How the inbox works
+
+- **Recipients never read the `bouquets` table directly.** They call `get_inbox()`, which returns only bouquets sent to them. When a bouquet was sent anonymously, it replaces the sender's name, username and signature with nothing, so "anonymous" holds even for someone calling the API by hand.
+- **Breaking the seal** calls `mark_opened()`, which only works for the actual recipient.
+- **The badge** next to Inbox comes from `unread_count()`. The app checks it when you sign in, every minute, and whenever you come back to the tab (see `AuthProvider.jsx`).
+- **Keep in my garden** adds a row to `saved_bouquets`. Phase 7 turns those into the Forever Garden.
+- **Send a bouquet back** starts a new bouquet with the letter already addressed to the sender. It's only offered when the sender showed their name, because there's no one to reply to otherwise.
+- **The opening animation** has four stages: sealed → the flap opens → the bouquet rises → the flowers settle and the letter slides in. They're in `src/pages/OpenBouquet.jsx` and `src/components/inbox/Envelope.jsx`. If your device asks for reduced motion, it skips straight to the letter. An envelope you've already opened goes straight to the letter too, with **Open it again** to replay.
 
 ## 7. The roadmap
 
@@ -312,6 +328,6 @@ You need two accounts to send between. Either ask someone to sign up, or make a 
 | **3 ✓** | Letter composer: paper, handwriting fonts, stamps, themes, live preview; light/dark themes |
 | **4 ✓** | Supabase: tables, Row Level Security, sign up / sign in / sign out, usernames, profile, saving to your account |
 | **5 ✓** | Sending: find a user, send, private share links, anonymous option |
-| 6 | Inbox: envelopes, opening animation, unread badge |
+| **6 ✓** | Inbox: envelopes, opening animation, unread badge, keep, reply |
 | 7 | Forever Garden, saved bouquets, notes, reply bouquets |
 | 8 | Scheduled delivery, shareable cards, accessibility pass, testing, final deploy |

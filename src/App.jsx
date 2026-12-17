@@ -13,7 +13,8 @@ const Create = lazy(() => import('./pages/Create.jsx'));
 const Write = lazy(() => import('./pages/Write.jsx'));
 const Send = lazy(() => import('./pages/Send.jsx'));
 const Shared = lazy(() => import('./pages/Shared.jsx'));
-import Inbox from './pages/Inbox.jsx';
+const Inbox = lazy(() => import('./pages/Inbox.jsx'));
+const OpenBouquet = lazy(() => import('./pages/OpenBouquet.jsx'));
 import RequireAuth from './auth/RequireAuth.jsx';
 import NotFound from './pages/NotFound.jsx';
 
@@ -32,7 +33,22 @@ export default function App() {
           <Route path="/create/letter" element={<Write />} />
           <Route path="/create/send" element={<Send />} />
           <Route path="/b/:token" element={<Shared />} />
-          <Route path="/inbox" element={<Inbox />} />
+          <Route
+            path="/inbox"
+            element={
+              <RequireAuth>
+                <Inbox />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/inbox/:id"
+            element={
+              <RequireAuth>
+                <OpenBouquet />
+              </RequireAuth>
+            }
+          />
           <Route
             path="/profile"
             element={

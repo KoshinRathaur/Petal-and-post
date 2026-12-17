@@ -16,8 +16,7 @@ export default function Layout({ children }) {
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      {/* unreadCount becomes real in Phase 6, when the inbox reads from Supabase */}
-      <Navbar unreadCount={0} />
+      <Navbar />
       <main id="main">{children}</main>
       <Footer />
     </>

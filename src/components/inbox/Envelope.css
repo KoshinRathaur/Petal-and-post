@@ -1,0 +1,99 @@
+/* The envelope is a fixed 320 x 210 shape that scales to its container. */
+.envelope {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 320 / 210;
+  perspective: 900px;
+  isolation: isolate;
+}
+
+.envelope__inside,
+.envelope__pocket,
+.envelope__flap svg {
+  position: absolute;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.envelope__inside {
+  inset: 0;
+  z-index: 1;
+  filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.25));
+}
+/* The bouquet may rise far above the envelope, but must never show below
+   its bottom edge, so it sits in a tall window that ends at the envelope's base. */
+.envelope__window {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 260%;
+  overflow: hidden;
+  z-index: 2;
+  pointer-events: none;
+}
+.envelope__peek {
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: 2.5%; /* 6% of the envelope's height */
+}
+.envelope__peek svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.envelope__pocket {
+  inset: 0;
+  z-index: 3;
+}
+.envelope__stamp {
+  position: absolute;
+  right: 5%;
+  bottom: 8%;
+  width: 14%;
+  z-index: 4;
+  transform: rotate(5deg);
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.18));
+}
+.envelope__flap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 62.9%; /* 132 / 210 */
+  z-index: 5;
+  transform-origin: top center;
+  transform-style: preserve-3d;
+}
+/* once open, the flap folds back behind the bouquet */
+.envelope.is-open .envelope__flap {
+  z-index: 0;
+}
+.envelope__seal {
+  position: absolute;
+  left: 50%;
+  top: 59%;
+  z-index: 6;
+  translate: -50% -50%;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 50%;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3));
+}
+.envelope__seal:not(:disabled) {
+  cursor: pointer;
+}
+.envelope__seal:disabled {
+  cursor: inherit;
+}
+
+/* the big one on the opening page */
+.envelope--stage .envelope__window {
+  height: 300%;
+}
+.envelope--stage .envelope__peek {
+  left: 10%;
+  right: 10%;
+}

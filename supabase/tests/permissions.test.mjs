@@ -31,7 +31,7 @@ await c.query(`
   alter default privileges in schema public grant all on tables to anon, authenticated;
   alter default privileges in schema public grant execute on functions to anon, authenticated;
 `);
-for (const file of ['0001_petal_and_post.sql', '0002_sending.sql']) {
+for (const file of ['0001_petal_and_post.sql', '0002_sending.sql', '0003_inbox.sql']) {
   await c.query(fs.readFileSync(new URL(`../migrations/${file}`, import.meta.url), 'utf8'));
 }
 console.log('migration ran');
@@ -132,6 +132,32 @@ r = await as(null, `select * from public.get_shared_bouquet(gen_random_uuid())`)
 r = await as(alice, `select b.id, p.username from public.bouquets b join public.profiles p on p.id = b.recipient_id where b.id = $1`, [sentToBob.id]);
 ok('alice can see who she sent it to', r.rows?.[0]?.username === 'bob', r.error ?? '');
 r = await as(bob, `insert into public.saved_bouquets (bouquet_id) values ($1) returning id`, [sentToBob.id]); ok('bob can keep the bouquet alice sent him', r.rows?.length === 1, r.error ?? '');
+
+// ---------------- Phase 6: the inbox ----------------
+const anonToBob = await draftFor(alice, { title: 'Secret', signature: 'Alice' });
+await as(alice, `select * from public.send_bouquet($1, 'bob', true)`, [anonToBob.id]);
+r = await as(bob, `select * from public.get_inbox()`);
+const named = r.rows?.find((x) => x.id === sentToBob.id);
+const secret = r.rows?.find((x) => x.id === anonToBob.id);
+ok('bob sees all three bouquets sent to him in his inbox', r.rows?.length === 3, r.error ?? JSON.stringify(r.rows?.map((x) => x.title)));
+ok('a named bouquet shows the sender in the inbox', named?.sender_name === 'Alice R' && named?.sender_username === 'alice_1');
+ok('an anonymous bouquet hides name, username and signature in the inbox', secret && secret.sender_name === null && secret.sender_username === null && secret.signature === null);
+ok('the inbox knows which bouquets bob kept', named?.is_kept === true && secret?.is_kept === false);
+ok('the recipient never learns the letter_data recipient field', named && !('recipient' in (named.letter_data ?? {})));
+r = await as(carol, `select * from public.get_inbox()`); ok("carol's inbox is empty (she can't see bob's)", r.rows?.length === 0);
+r = await as(null, `select * from public.get_inbox()`); ok('visitors have no inbox', !!r.error);
+r = await as(bob, `select public.unread_count() n`); ok('bob has 3 unopened', r.rows?.[0]?.n === 3, JSON.stringify(r.rows));
+r = await as(carol, `select public.mark_opened($1) ok`, [sentToBob.id]); ok("carol cannot open bob's envelope", r.rows?.[0]?.ok === null);
+r = await as(alice, `select public.mark_opened($1) ok`, [sentToBob.id]); ok('the sender cannot mark it opened either', r.rows?.[0]?.ok === null);
+r = await as(bob, `select public.mark_opened($1) ok`, [sentToBob.id]); ok('bob can open his envelope', r.rows?.[0]?.ok === true);
+r = await as(bob, `select public.unread_count() n`); ok('then bob has 2 unopened', r.rows?.[0]?.n === 2);
+r = await as(bob, `select is_opened from public.get_inbox($1)`, [sentToBob.id]); ok('get_inbox(id) returns just that one, marked opened', r.rows?.length === 1 && r.rows[0].is_opened === true);
+const later = await draftFor(alice, { title: 'Later' });
+await as(alice, `select * from public.send_bouquet($1, 'bob', false)`, [later.id]);
+await c.query(`update public.bouquets set scheduled_at = now() + interval '3 days' where id = $1`, [later.id]);
+r = await as(bob, `select id from public.get_inbox()`); ok('a bouquet scheduled for later stays hidden', !r.rows?.some((x) => x.id === later.id));
+r = await as(bob, `select public.unread_count() n`); ok('and does not count as unread yet', r.rows?.[0]?.n === 2);
+r = await as(bob, `select public.mark_opened($1) ok`, [later.id]); ok('and cannot be opened early', r.rows?.[0]?.ok === null);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 await c.end(); await db.stop();

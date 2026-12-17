@@ -13,9 +13,9 @@ const LINKS = [
   { to: '/profile', label: 'My Profile' },
 ];
 
-export default function Navbar({ unreadCount = 0 }) {
+export default function Navbar() {
   const [open, setOpen] = useState(false);
-  const { configured, user, profile } = useAuth();
+  const { configured, user, profile, unreadCount } = useAuth();
   const { pathname } = useLocation();
 
   // Close the mobile menu after navigating.

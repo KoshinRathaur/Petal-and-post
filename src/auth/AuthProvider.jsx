@@ -6,6 +6,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import { getUnreadCount } from '../lib/inbox';
 
 const AuthContext = createContext(null);
 
@@ -16,6 +17,7 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(isSupabaseConfigured);
   const [profile, setProfile] = useState(null);
   const [profileLoading, setProfileLoading] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
 
   // 1. Who is signed in right now, and listen for changes (sign in, sign out, token refresh)
   useEffect(() => {
@@ -46,6 +48,32 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     loadProfile();
   }, [loadProfile]);
+
+  // 3. How many envelopes are waiting. Checked on sign-in, every minute,
+  //    and whenever you come back to the tab.
+  const refreshUnread = useCallback(async () => {
+    if (!supabase || !userId) {
+      setUnreadCount(0);
+      return;
+    }
+    try {
+      setUnreadCount(await getUnreadCount());
+    } catch {
+      /* the inbox SQL (0003) may not be installed yet; just show no badge */
+    }
+  }, [userId]);
+
+  useEffect(() => {
+    refreshUnread();
+    if (!userId) return undefined;
+    const timer = setInterval(refreshUnread, 60_000);
+    const onFocus = () => refreshUnread();
+    window.addEventListener('focus', onFocus);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('focus', onFocus);
+    };
+  }, [userId, refreshUnread]);
 
   /* ---------- actions ---------- */
 
@@ -104,8 +132,10 @@ export function AuthProvider({ children }) {
       updateProfile,
       checkUsername,
       refreshProfile: loadProfile,
+      unreadCount,
+      refreshUnread,
     }),
-    [loading, session, profile, profileLoading, signUp, signIn, signOut, updateProfile, checkUsername, loadProfile],
+    [loading, session, profile, profileLoading, signUp, signIn, signOut, updateProfile, checkUsername, loadProfile, unreadCount, refreshUnread],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
